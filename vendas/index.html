@@ -70,7 +70,10 @@
     h1 { font-size: clamp(2.2rem, 7.5vw, 3rem); margin: 24px 0 20px; }
     h2 { font-size: 1.7rem; margin-bottom: 20px; }
     p + p { margin-top: 16px; }
-    mark { background: none; color: var(--red-txt); font-weight: 700; }
+    mark {
+      background: linear-gradient(transparent 58%, rgba(220,38,38,.45) 58%, rgba(220,38,38,.45) 94%, transparent 94%);
+      color: var(--ink); font-weight: 800; padding: 0 2px;
+    }
 
     .btn {
       display: inline-block; background: var(--red); color: #fff;
@@ -113,13 +116,12 @@
       content: counter(passo, decimal-leading-zero); color: var(--red-txt);
       font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums;
     }
-    .passos li:last-child::before { content: "+"; }
     .passos strong { display: block; color: var(--ink); font-weight: 700; margin-bottom: 4px; }
     .passos span { font-size: .96rem; color: var(--muted); }
     .passos em { font-style: normal; color: var(--body); }
 
     .autor { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 24px; }
-    .autor img { width: 100%; max-width: 320px; border-radius: 6px; }
+    .autor img { width: 100%; max-width: 260px; border-radius: 6px; }
 
     .oferta-card {
       margin-top: 24px; background: var(--surface); border: 1px solid var(--line);
