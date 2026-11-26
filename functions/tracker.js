@@ -246,6 +246,11 @@ async function sendToMeta({ body, clientIp, userAgent, fbp, fbc, hashedEm, hashe
     }],
   };
 
+  // Valor/moeda/conteúdo vindos do cliente (ex.: ViewContent, InitiateCheckout)
+  if (body.custom_data && typeof body.custom_data === 'object') {
+    payload.data[0].custom_data = body.custom_data;
+  }
+
   if (env.META_TEST_EVENT_CODE) {
     payload.test_event_code = env.META_TEST_EVENT_CODE;
   }
