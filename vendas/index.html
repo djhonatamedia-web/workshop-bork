@@ -114,10 +114,17 @@
       color: #fff; font: inherit; font-weight: 700; font-size: 1rem; white-space: nowrap;
       padding: 16px 30px; border-radius: 12px; text-decoration: none; border: 0; cursor: pointer;
       box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 12px 28px -10px var(--red-glow);
-      transition: transform .15s, box-shadow .2s, filter .2s;
+      transition: background .25s, transform .25s, box-shadow .25s;
     }
-    .btn:hover { filter: brightness(1.08); box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 16px 34px -10px var(--red-glow); }
-    .btn:active { transform: translateY(1px); }
+    .btn:hover {
+      background: linear-gradient(180deg, #f04848 0%, var(--red) 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 18px 36px -10px rgba(225,29,72,.45);
+    }
+    .btn:active { transform: translateY(0); box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 6px 16px -8px var(--red-glow); }
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .btn:hover { transition: none; transform: none; }
+    }
     .btn-block { width: 100%; white-space: normal; }
     .micro { font-size: .85rem; color: var(--muted); margin-top: 16px; }
 
