@@ -187,7 +187,9 @@
     .aula.bonus { border-color: rgba(225,29,72,.3); background: linear-gradient(135deg, rgba(225,29,72,.07), var(--glass) 60%); }
 
     .autor { display: grid; grid-template-columns: 1fr; gap: 36px; margin-top: 48px; align-items: center; }
-    .autor .foto-moldura { max-width: 300px; margin: 0; }
+    .autor .foto-moldura { max-width: 300px; margin: 0; aspect-ratio: auto; }
+    .autor .foto-moldura img { width: 100%; height: auto; object-fit: contain; }
+    .autor .foto-moldura::after { display: none; }
     .autor p { color: var(--body); }
     .autor p + p { margin-top: 14px; }
     .autor .assinatura { margin-top: 22px; color: var(--ink); font-weight: 700; }
