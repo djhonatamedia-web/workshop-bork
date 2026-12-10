@@ -449,7 +449,7 @@ async function handlePurchaseLog({ parsed, eventId, eventTime, resultMap, env })
 // META CAPI — Purchase with full navigation data from D1
 // -----------------------------------------------------------------------------
 async function sendToMeta({ checkoutData, hashedEm, hashedFn, hashedLn, hashedPh, hashedExternalId, eventId, eventTime, value, currency, productName, contents, env }) {
-  if (!env.META_PIXEL_ID || !env.META_ACCESS_TOKEN) {
+  if (!env.META_PIXEL_ID || !(env.META_ACCESS_TOKEN || env.META_CAPI_TOKEN)) {
     return { skipped: 'missing meta env', payload: null, response: null };
   }
 
@@ -501,7 +501,7 @@ async function sendToMeta({ checkoutData, hashedEm, hashedFn, hashedLn, hashedPh
 
   const payloadJson = JSON.stringify(metaPayload);
   const response = await fetch(
-    `https://graph.facebook.com/v25.0/${env.META_PIXEL_ID}/events?access_token=${env.META_ACCESS_TOKEN}`,
+    `https://graph.facebook.com/v25.0/${env.META_PIXEL_ID}/events?access_token=${(env.META_ACCESS_TOKEN || env.META_CAPI_TOKEN)}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

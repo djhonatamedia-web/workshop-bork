@@ -218,7 +218,7 @@ export async function onRequestPost(context) {
 // META CAPI
 // -------------------------------------------------------
 async function sendToMeta({ body, clientIp, userAgent, fbp, fbc, hashedEm, hashedFn, hashedLn, hashedPh, hashedExternalId, sessionData, env }) {
-  if (!env.META_PIXEL_ID || !env.META_ACCESS_TOKEN) {
+  if (!env.META_PIXEL_ID || !(env.META_ACCESS_TOKEN || env.META_CAPI_TOKEN)) {
     return { skipped: 'missing meta env', payload: null, response: null };
   }
 
@@ -256,7 +256,7 @@ async function sendToMeta({ body, clientIp, userAgent, fbp, fbc, hashedEm, hashe
   }
 
   const payloadJson = JSON.stringify(payload);
-  const response = await fetch(`https://graph.facebook.com/v25.0/${env.META_PIXEL_ID}/events?access_token=${env.META_ACCESS_TOKEN}`, {
+  const response = await fetch(`https://graph.facebook.com/v25.0/${env.META_PIXEL_ID}/events?access_token=${(env.META_ACCESS_TOKEN || env.META_CAPI_TOKEN)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: payloadJson,
