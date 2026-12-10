@@ -384,8 +384,13 @@
   }
 
   document.getElementById('ctaButton').setAttribute('href', 'https://pay.kiwify.com.br/ZdKcy4N');
+  // Clique no botão = evento próprio (CliqueComprar), 1x por visita.
+  // O InitiateCheckout oficial vem só da Kiwify, quando o checkout abre de verdade.
+  var cliqueEnviado = false;
   document.getElementById('ctaButton').addEventListener('click', function() {
-    fbq('track', 'InitiateCheckout', { content_name: 'Anúncios do zero ao ar', currency: 'BRL', value: 57 });
+    if (cliqueEnviado) return;
+    cliqueEnviado = true;
+    fbq('trackCustom', 'CliqueComprar', { content_name: 'Meta Ads do Basico', currency: 'BRL', value: 97 });
   });
 </script>
 

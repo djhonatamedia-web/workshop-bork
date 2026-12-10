@@ -531,9 +531,9 @@
   });
 
   // --- Evento único: pixel + CAPI com o mesmo event_id (dedup) ---
-  function track(name, custom) {
+  function track(name, custom, isCustomEvent) {
     const id = crypto.randomUUID();
-    try { fbq('track', name, custom, { eventID: id }); } catch (_) {}
+    try { fbq(isCustomEvent ? 'trackCustom' : 'track', name, custom, { eventID: id }); } catch (_) {}
     fetch('/tracker', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -550,9 +550,14 @@
 
   track('ViewContent', { content_name: 'Meta Ads do Basico', value: PRECO, currency: 'BRL' });
 
+  // Clique no botão = evento próprio (CliqueComprar), 1x por visita.
+  // O InitiateCheckout oficial vem só da Kiwify, quando o checkout abre de verdade.
+  let cliqueEnviado = false;
   document.querySelectorAll('a.js-checkout').forEach(a => {
     a.addEventListener('click', () => {
-      track('InitiateCheckout', { content_name: 'Meta Ads do Basico', value: PRECO, currency: 'BRL' });
+      if (cliqueEnviado) return;
+      cliqueEnviado = true;
+      track('CliqueComprar', { content_name: 'Meta Ads do Basico', value: PRECO, currency: 'BRL' }, true);
     });
   });
 </script>
