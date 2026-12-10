@@ -525,9 +525,14 @@
     }),
   }).catch(() => {});
 
-  // Injeta ?sck=<trk> em todos os botões de checkout
+  // Injeta ?sck=<trk> + UTMs/fbclid da visita em todos os botões de checkout,
+  // para a Kiwify (pixel + CAPI) saber de qual anúncio veio a venda.
+  const checkoutParams = new URLSearchParams({ sck: trk });
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(k => {
+    if (qs.get(k)) checkoutParams.set(k, qs.get(k));
+  });
   document.querySelectorAll('a.js-checkout').forEach(a => {
-    a.href = CHECKOUT_BASE + '?sck=' + trk;
+    a.href = CHECKOUT_BASE + '?' + checkoutParams.toString();
   });
 
   // --- Evento único: pixel + CAPI com o mesmo event_id (dedup) ---

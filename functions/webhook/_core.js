@@ -449,6 +449,12 @@ async function handlePurchaseLog({ parsed, eventId, eventTime, resultMap, env })
 // META CAPI — Purchase with full navigation data from D1
 // -----------------------------------------------------------------------------
 async function sendToMeta({ checkoutData, hashedEm, hashedFn, hashedLn, hashedPh, hashedExternalId, eventId, eventTime, value, currency, productName, contents, env }) {
+  // O Purchase já chega ao Meta pelo pixel + CAPI da própria Kiwify. Enviar
+  // daqui também contaria cada venda 2x (event_ids diferentes, sem dedup).
+  // Para voltar a enviar, defina META_SEND_PURCHASE=true na Cloudflare.
+  if (env.META_SEND_PURCHASE !== 'true') {
+    return { skipped: 'purchase enviado pela Kiwify (META_SEND_PURCHASE desligado)', payload: null, response: null };
+  }
   if (!env.META_PIXEL_ID || !(env.META_ACCESS_TOKEN || env.META_CAPI_TOKEN)) {
     return { skipped: 'missing meta env', payload: null, response: null };
   }

@@ -383,7 +383,14 @@
     fbq('track', 'Lead', { content_name: badge });
   }
 
-  document.getElementById('ctaButton').setAttribute('href', 'https://pay.kiwify.com.br/ZdKcy4N');
+  // Repassa UTMs/fbclid da visita para a Kiwify saber de qual anúncio veio a venda.
+  var qsQuiz = new URLSearchParams(location.search);
+  var paramsKiwify = new URLSearchParams();
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(function (k) {
+    if (qsQuiz.get(k)) paramsKiwify.set(k, qsQuiz.get(k));
+  });
+  var qsKiwify = paramsKiwify.toString();
+  document.getElementById('ctaButton').setAttribute('href', 'https://pay.kiwify.com.br/ZdKcy4N' + (qsKiwify ? '?' + qsKiwify : ''));
   // Clique no botão = evento próprio (CliqueComprar), 1x por visita.
   // O InitiateCheckout oficial vem só da Kiwify, quando o checkout abre de verdade.
   var cliqueEnviado = false;
