@@ -1,5 +1,6 @@
 ---
 titulo: Como medir os leads do WhatsApp que vêm de anúncio (sem rolar a conversa até o infinito)
+seo_titulo: Como medir os leads do WhatsApp que vêm de anúncio
 slug: medir-leads-whatsapp-anuncio
 trilha: trafego-para-clinicas
 descricao: Como saber de qual anúncio veio cada conversa do WhatsApp da clínica, quem agendou, quem fechou, e como devolver isso para a Meta trazer paciente melhor.

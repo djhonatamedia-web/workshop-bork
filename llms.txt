@@ -1,0 +1,12 @@
+# Djhonata Filho · Tráfego do Básico
+
+> Djhonata Filho, gestor de tráfego pago há mais de 5 anos. Conteúdo sobre Meta Ads para quem anuncia sozinho e gestão de tráfego para clínicas e profissionais de saúde.
+
+## Páginas
+- [Sobre o autor](https://trafegodobasico.com.br/sobre/)
+- [Blog](https://trafegodobasico.com.br/blog/)
+- [Curso Meta Ads do Básico](https://trafegodobasico.com.br/vendas/)
+
+## Tráfego para clínicas
+- [Como medir os leads do WhatsApp que vêm de anúncio (sem rolar a conversa até o infinito)](https://trafegodobasico.com.br/blog/medir-leads-whatsapp-anuncio/): Para medir os leads do WhatsApp, cada conversa precisa chegar marcada com o anúncio de origem e ser acompanhada até o fim: agendou, compareceu, fechou. Quem vira paciente é devolvido para a Meta pela API de Conversões. Assim você para de rolar o WhatsApp no escuro, e a Meta aprende quem procurar.
+- [Quanto custa um gestor de tráfego para clínica (e o que entra no preço)](https://trafegodobasico.com.br/blog/quanto-custa-gestor-de-trafego-clinica/): Vou direto: um gestor de tráfego para clínica ou profissional de saúde custa hoje de R$ 1.500 a R$ 2.000 por mês. O dinheiro do anúncio é separado, vai direto para a Meta, e não deveria ser menor que R$ 500 por mês, fora impostos. Menos que isso, você não testa: você torce.

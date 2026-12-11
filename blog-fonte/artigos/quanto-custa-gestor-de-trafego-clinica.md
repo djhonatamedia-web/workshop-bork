@@ -1,5 +1,6 @@
 ---
 titulo: Quanto custa um gestor de tráfego para clínica (e o que entra no preço)
+seo_titulo: Quanto custa um gestor de tráfego para clínica?
 slug: quanto-custa-gestor-de-trafego-clinica
 trilha: trafego-para-clinicas
 descricao: Quanto custa por mês um gestor de tráfego para clínica, quanto separar para anúncio e o que tem que vir no pacote. Direto, com número e sem enrolação.

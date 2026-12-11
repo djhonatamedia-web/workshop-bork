@@ -1,5 +1,6 @@
 ---
 titulo: Pergunta real que a pessoa digita no Google, como título
+seo_titulo: (opcional) versão curta para a aba do Google, até ~55 caracteres
 slug: slug-curto-sem-acento
 trilha: aprenda-meta-ads
 descricao: Uma frase de 140 a 160 caracteres que aparece no Google embaixo do título.

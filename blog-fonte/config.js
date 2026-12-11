@@ -36,6 +36,7 @@ module.exports = {
     },
   },
 
-  // Páginas que já existiam e continuam no sitemap (captura e venda).
-  SITEMAP_EXTRAS: ['/vendas/', '/links/', '/cadastro/', '/quiz/', '/quiz-anuncios/', '/diagnostico/'],
+  // Páginas fora do blog que entram no sitemap. As de anúncio (/cadastro/, /quiz/, /quiz-anuncios/,
+  // /diagnostico/) saíram em 2026-12-11: sem link interno e com pouco texto, só pesavam na auditoria.
+  SITEMAP_EXTRAS: ['/vendas/', '/links/'],
 };

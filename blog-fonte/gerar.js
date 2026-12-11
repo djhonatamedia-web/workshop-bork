@@ -160,9 +160,9 @@ const PESSOA = {
   sameAs: Object.values(C.REDES),
 };
 
-function layout({ titulo, descricao, caminho, conteudo, schema = [], noindex = false, tipo = 'pagina', trilha = '', ogTipo = 'website', menuAtivo = '', faixa = '' }) {
+function layout({ titulo, tituloSeo, descricao, caminho, conteudo, schema = [], noindex = false, tipo = 'pagina', trilha = '', ogTipo = 'website', menuAtivo = '', faixa = '' }) {
   const canonical = caminho ? abs(caminho) : '';
-  const tituloCompleto = titulo.includes(C.NOME) ? titulo : `${titulo} · ${C.NOME}`;
+  const tituloCompleto = titulo.includes(C.NOME) || (titulo + ' · ' + C.NOME).length > 62 ? titulo : `${titulo} · ${C.NOME}`;
   const menu = [['/blog/', 'Blog'], ['/sobre/', 'Sobre'], [C.CURSO.url, 'Curso']]
     .map(([h, t]) => `<a href="${h}"${menuAtivo === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `<!DOCTYPE html>
@@ -170,7 +170,7 @@ function layout({ titulo, descricao, caminho, conteudo, schema = [], noindex = f
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${esc(tituloCompleto)}</title>
+  <title>${esc(tituloSeo ? (tituloSeo + ' · ' + C.NOME).length > 62 ? tituloSeo : tituloSeo + ' · ' + C.NOME : tituloCompleto)}</title>
   <meta name="description" content="${esc(descricao)}" />
   ${noindex ? '<meta name="robots" content="noindex, follow" />' : '<meta name="robots" content="index, follow, max-image-preview:large" />'}
   ${canonical ? `<link rel="canonical" href="${canonical}" />` : ''}
@@ -323,7 +323,7 @@ ${html}
   </div>`;
 
   return layout({
-    titulo: a.titulo, descricao: a.descricao, caminho, conteudo, schema,
+    titulo: a.titulo, tituloSeo: a.seo_titulo, descricao: a.descricao, caminho, conteudo, schema,
     noindex: rascunho, tipo: 'artigo', trilha: a.trilha, ogTipo: 'article', menuAtivo: '/blog/',
     faixa: rascunho ? '<div class="rascunho">Rascunho em revisão · não indexado</div>' : '',
   });
@@ -349,7 +349,7 @@ function paginaTrilha(id, publicados) {
       ${listaOuVazio(lista)}
     </div>
   </div>`;
-  return layout({ titulo: t.nome, descricao: t.descricao, caminho, conteudo, schema, menuAtivo: '/blog/' });
+  return layout({ titulo: t.nome, descricao: t.descricao, caminho, conteudo, schema, menuAtivo: '/blog/', noindex: lista.length === 0 });
 }
 
 function paginaBlog(publicados) {
@@ -378,7 +378,7 @@ function paginaBlog(publicados) {
 function sitemap(publicados) {
   const urls = [
     ['/', HOJE], ['/sobre/', HOJE], ['/blog/', publicados[0]?.atualizado || HOJE],
-    ...Object.keys(C.TRILHAS).map((id) => [`/blog/${id}/`, publicados.find((a) => a.trilha === id)?.atualizado || HOJE]),
+    ...Object.keys(C.TRILHAS).filter((id) => publicados.some((a) => a.trilha === id)).map((id) => [`/blog/${id}/`, publicados.find((a) => a.trilha === id).atualizado]),
     ...publicados.map((a) => [`/blog/${a.slug}/`, a.atualizado]),
     ...C.SITEMAP_EXTRAS.map((p) => [p, null]),
   ];
@@ -401,6 +401,13 @@ escrever('blog/index.html', paginaBlog(publicados));
 for (const id of Object.keys(C.TRILHAS)) escrever(`blog/${id}/index.html`, paginaTrilha(id, publicados));
 for (const a of artigos) escrever(`blog/${a.slug}/index.html`, paginaArtigo(a, publicados));
 escrever('sitemap.xml', sitemap(publicados));
+escrever('llms.txt', [
+  `# ${C.NOME} · ${C.MARCA}`, '',
+  `> ${C.NOME}, gestor de tráfego pago há mais de 5 anos. Conteúdo sobre Meta Ads para quem anuncia sozinho e gestão de tráfego para clínicas e profissionais de saúde.`, '',
+  '## Páginas', `- [Sobre o autor](${abs('/sobre/')})`, `- [Blog](${abs('/blog/')})`, `- [Curso ${C.CURSO.nome}](${abs(C.CURSO.url)})`, '',
+  ...Object.entries(C.TRILHAS).filter(([id]) => publicados.some((a) => a.trilha === id)).flatMap(([id, t]) => [
+    `## ${t.nome}`, ...publicados.filter((a) => a.trilha === id).map((a) => `- [${a.titulo}](${abs('/blog/' + a.slug + '/')}): ${a.resposta.replace(/\*\*/g, '')}`), '']),
+].join('\n'));
 
 // Remove pastas de artigos que não existem mais na fonte.
 const validos = new Set([...Object.keys(C.TRILHAS), ...artigos.map((a) => a.slug)]);
