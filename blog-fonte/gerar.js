@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const C = require('./config');
 const P = require('./paginas');
+if (!process.env.ARTIGOS_DIR) require('./capas'); // gera/atualiza as capas antes das páginas
 
 const RAIZ = path.resolve(__dirname, '..');
 const ARTIGOS_DIR = process.env.ARTIGOS_DIR || path.join(__dirname, 'artigos');
@@ -20,6 +21,10 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const abs = (p) => C.URL + p;
 const jsonld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj, null, 2).replace(/</g, '\\u003c')}</script>`;
 const dataBR = (iso) => { const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const dataCurta = (iso) => { const [a, m, d] = iso.split('-'); return `${+d} ${MESES[+m - 1]} ${a}`; };
+const slugify = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+const capaDe = (a) => `/assets/capas/${a.slug}.png`;
 const contarPalavras = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 
 function escrever(rel, html) {
@@ -33,8 +38,12 @@ const gerados = [];
 function linkWhats(texto) {
   return `https://wa.me/${C.WHATSAPP}?text=${encodeURIComponent(texto)}`;
 }
-function linkCurso(campanha) {
+function linkWhatsTexto(texto) {
+  return `https://wa.me/?text=${encodeURIComponent(texto)}`;
+}
+function linkCurso(campanha, posicao) {
   const q = new URLSearchParams({ utm_source: 'blog', utm_medium: 'organico', utm_campaign: campanha });
+  if (posicao) q.set('utm_content', posicao);
   return `${C.CURSO.url}?${q}`;
 }
 
@@ -142,7 +151,9 @@ function lerArtigo(arquivo) {
   if (palavrasResposta < 35 || palavrasResposta > 70) {
     console.warn(`  ⚠ ${meta.slug}: resposta direta com ${palavrasResposta} palavras (alvo: 40–60)`);
   }
-  return { ...meta, corpo: m[2].replace(/<!--[\s\S]*?-->/g, ''), arquivo };
+  const corpo = m[2].replace(/<!--[\s\S]*?-->/g, '');
+  const minutos = Math.max(1, Math.round(contarPalavras(meta.resposta + ' ' + corpo) / 200));
+  return { ...meta, corpo, minutos, arquivo };
 }
 
 function carregarArtigos() {
@@ -170,7 +181,7 @@ const PESSOA = {
   sameAs: Object.values(C.REDES),
 };
 
-function layout({ titulo, tituloSeo, descricao, caminho, conteudo, schema = [], noindex = false, tipo = 'pagina', trilha = '', ogTipo = 'website', menuAtivo = '', faixa = '' }) {
+function layout({ titulo, tituloSeo, descricao, caminho, conteudo, schema = [], noindex = false, tipo = 'pagina', trilha = '', ogTipo = 'website', menuAtivo = '', faixa = '', imagem = '' }) {
   const canonical = caminho ? abs(caminho) : '';
   const tituloCompleto = titulo.includes(C.NOME) || (titulo + ' · ' + C.NOME).length > 62 ? titulo : `${titulo} · ${C.NOME}`;
   const menu = [['/blog/', 'Blog'], ['/sobre/', 'Sobre'], [C.CURSO.url, 'Curso']]
@@ -190,7 +201,8 @@ function layout({ titulo, tituloSeo, descricao, caminho, conteudo, schema = [], 
   <meta property="og:title" content="${esc(titulo)}" />
   <meta property="og:description" content="${esc(descricao)}" />
   ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
-  <meta property="og:image" content="${abs(C.OG_IMAGEM)}" />
+  <meta property="og:image" content="${abs(imagem || C.OG_IMAGEM)}" />
+  ${imagem ? `<meta property="og:image:width" content="1200" />\n  <meta property="og:image:height" content="630" />\n  <meta property="og:image:alt" content="${esc(titulo)}" />` : ''}
   <meta property="og:site_name" content="${esc(C.NOME)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="${C.AVATAR}" />
@@ -228,11 +240,11 @@ ${conteudo}
 }
 
 function cartaoArtigo(a) {
-  return `<a class="card" href="/blog/${a.slug}/">
-        <span class="tag">${esc(C.TRILHAS[a.trilha].nome)}</span>
-        <h3 style="margin-top:8px">${esc(a.titulo)}</h3>
+  return `<a class="card card-artigo" href="/blog/${a.slug}/">
+        <img class="capa" src="${capaDe(a)}" width="1200" height="630" alt="Capa do artigo: ${esc(a.titulo)}" loading="lazy" />
+        <h3>${esc(a.titulo)}</h3>
         <p>${esc(a.descricao)}</p>
-        <span class="mais">Ler artigo →</span>
+        <span class="meta-card">${dataCurta(a.publicado)} · ${a.minutos} min de leitura</span>
       </a>`;
 }
 
@@ -257,10 +269,16 @@ function blocoRedes(titulo = 'Acompanhe o conteúdo nas redes') {
 // ---------- páginas ----------
 function paginaArtigo(a, publicados) {
   const trilha = C.TRILHAS[a.trilha];
-  const { html } = markdown(a.corpo);
+  const { html: htmlBruto } = markdown(a.corpo);
+  const idsUsados = new Set();
+  const secoes = [];
+  const html = htmlBruto.replace(/<h2>(.*?)<\/h2>/g, (_, t) => {
+    let id = slugify(t) || 'secao'; while (idsUsados.has(id)) id += '-2'; idsUsados.add(id);
+    secoes.push({ id, t }); return `<h2 id="${id}">${t}</h2>`;
+  });
   const faq = extrairFaq(a.corpo);
   const rascunho = a.status === 'rascunho';
-  const minutos = Math.max(1, Math.round(contarPalavras(a.resposta + ' ' + a.corpo) / 200));
+  const minutos = a.minutos;
   const caminho = `/blog/${a.slug}/`;
 
   const cta = trilha.cta === 'redes' ? '' : trilha.cta === 'curso'
@@ -268,7 +286,7 @@ function paginaArtigo(a, publicados) {
         <span class="tag">Curso</span>
         <h3 style="margin-top:8px">Cansou de apertar botão no Gerenciador torcendo pra dar certo?</h3>
         <p>No ${esc(C.CURSO.nome)} eu monto com você, na tela, campanha de WhatsApp, de cadastro, de vendas e de remarketing. Sem teoria de duas horas pra apertar três botões.</p>
-        <a class="btn" href="${linkCurso(a.slug)}" data-evento="CliqueCursoOrganico">Conhecer o curso</a>
+        <a class="btn" href="${linkCurso(a.slug, 'fim')}" data-evento="CliqueCursoOrganico">Conhecer o curso</a>
       </div>`
     : `<div class="card porta cta-artigo">
         <span class="tag">Gestão de tráfego</span>
@@ -288,7 +306,26 @@ function paginaArtigo(a, publicados) {
   const leia = outros[0] && ponto !== undefined
     ? `<p class="leia-tambem"><span>Leia também</span><a href="/blog/${outros[0].slug}/">${esc(outros[0].titulo)}</a></p>\n`
     : '';
-  const htmlFinal = leia ? html.slice(0, ponto) + leia + html.slice(ponto) : html;
+  // Chamada do curso no meio: só na trilha que leva ao curso, antes do último H2 (artigos com 4+ seções).
+  const suave = a.curso_suave === 'sim';
+  const pontoCurso = trilha.cta === 'curso' && h2s.length >= 4 ? h2s[h2s.length - 1] : undefined;
+  const ctaMeio = pontoCurso === undefined ? '' : `<div class="cta-meio">
+          <strong>${suave ? 'Ainda não decidiu por onde começar?' : 'Quer parar de anunciar no escuro?'}</strong>
+          <p>${suave ? `Se o seu cliente está no Instagram, comece pelo Meta Ads. É isso que eu ensino no ${esc(C.CURSO.nome)}, na tela, sem enrolação.` : `No ${esc(C.CURSO.nome)} eu mostro, na tela, como montar e ajustar as suas campanhas sozinho. Sem teoria de duas horas pra apertar três botões.`}</p>
+          <a href="${linkCurso(a.slug, 'meio')}" data-evento="CliqueCursoOrganico">${suave ? 'Ver o curso →' : 'Conhecer o curso →'}</a>
+        </div>\n`;
+  const insercoes = [[ponto, leia], [pontoCurso, ctaMeio]].filter(([p, t]) => p !== undefined && t).sort((x, y) => y[0] - x[0]);
+  let htmlFinal = html;
+  for (const [p, t] of insercoes) htmlFinal = htmlFinal.slice(0, p) + t + htmlFinal.slice(p);
+  const sumario = secoes.length >= 4
+    ? `<nav class="sumario" aria-label="Neste artigo"><span>Neste artigo</span><ol>${secoes.map((x) => `<li><a href="#${x.id}">${x.t}</a></li>`).join('')}</ol></nav>`
+    : '';
+  const urlArtigo = abs(caminho);
+  const compartilhar = `<div class="compartilhar"><span>Compartilhe:</span>
+          <a href="${linkWhatsTexto(a.titulo + ' ' + urlArtigo)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(urlArtigo)}" target="_blank" rel="noopener">LinkedIn</a>
+          <button type="button" data-copiar="${urlArtigo}">Copiar link</button>
+        </div>`;
   const relacionados = outros.length
     ? `<div class="relacionados"><div class="eyebrow">Continue lendo</div><div class="grade">${outros.map(cartaoArtigo).join('\n')}</div></div>`
     : '';
@@ -306,7 +343,7 @@ function paginaArtigo(a, publicados) {
       datePublished: a.publicado,
       dateModified: a.atualizado,
       mainEntityOfPage: abs(caminho),
-      image: abs(C.OG_IMAGEM),
+      image: abs(fs.existsSync(path.join(RAIZ, capaDe(a))) ? capaDe(a) : C.OG_IMAGEM),
       articleSection: trilha.nome,
       author: PESSOA,
       publisher: PESSOA,
@@ -336,10 +373,12 @@ function paginaArtigo(a, publicados) {
         Publicado em <time datetime="${a.publicado}">${dataBR(a.publicado)}</time>${a.atualizado !== a.publicado ? ` · atualizado em <time datetime="${a.atualizado}">${dataBR(a.atualizado)}</time>` : ''} · ${minutos} min de leitura</div>
       </div>
       <p class="abertura">${inline(a.resposta)}</p>
+      ${sumario}
       <div class="conteudo">
 ${htmlFinal}
 ${a.pergunta ? `        <p class="pergunta-final"><strong>${inline(a.pergunta)}</strong> Me conta lá no Instagram, <a href="${C.REDES.instagram}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">@djhonatamkt</a>.</p>` : ''}
       </div>
+      ${compartilhar}
       ${cta}
       <div style="margin-top:16px">${trilha.cta === 'redes' ? blocoRedes('Gostou? O resto do conteúdo sai nas redes') : blocoRedes()}</div>
       ${relacionados}
@@ -348,7 +387,7 @@ ${a.pergunta ? `        <p class="pergunta-final"><strong>${inline(a.pergunta)}<
 
   return layout({
     titulo: a.titulo, tituloSeo: a.seo_titulo, descricao: a.descricao, caminho, conteudo, schema,
-    noindex: rascunho, tipo: 'artigo', trilha: a.trilha, ogTipo: 'article', menuAtivo: '/blog/',
+    noindex: rascunho, tipo: 'artigo', trilha: a.trilha, ogTipo: 'article', menuAtivo: '/blog/', imagem: fs.existsSync(path.join(RAIZ, capaDe(a))) ? capaDe(a) : '',
     faixa: rascunho ? '<div class="rascunho">Rascunho em revisão · não indexado</div>' : '',
   });
 }

@@ -8,6 +8,7 @@ resposta: Para criar a primeira campanha no Google Ads, instale antes a convers�
 pergunta: Você já anuncia no Google ou só no Instagram?
 publicado: 2026-12-11
 atualizado: 2026-12-11
+curso_suave: sim
 status: publicado
 ---
 

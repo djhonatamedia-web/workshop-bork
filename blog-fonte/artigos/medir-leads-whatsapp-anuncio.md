@@ -43,6 +43,8 @@ Nas clínicas que eu atendo, isso roda no [Clinicmate](https://clinicmate.com.br
 
 A recepção trabalha numa tela só, e o dono abre o relatório sem precisar perguntar para ninguém.
 
+*Transparência: o Clinicmate é um CRM que eu desenvolvi. Uso com os meus clientes, mas o método deste artigo funciona com qualquer CRM que registre a origem da conversa.*
+
 ## O pixel não entra no WhatsApp. A API de Conversões entra.
 
 O pixel é um código que vive no **site**. Ele vê quem entrou na página e quem clicou no botão. Mas a conversa do WhatsApp não acontece no site. O pixel fica olhando uma porta pela qual ninguém passou.

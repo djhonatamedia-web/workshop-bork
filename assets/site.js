@@ -47,6 +47,16 @@
     track('ViewContent', { content_type: 'artigo', content_category: trilha, content_name: document.title });
   }
 
+  // botão "Copiar link" do compartilhar
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-copiar]');
+    if (!b) return;
+    var url = b.getAttribute('data-copiar');
+    var ok = function () { var t = b.textContent; b.textContent = 'Link copiado!'; setTimeout(function () { b.textContent = t; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { prompt('Copie o link:', url); });
+    else prompt('Copie o link:', url);
+  });
+
   var enviados = {};
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest && ev.target.closest('[data-evento]');
