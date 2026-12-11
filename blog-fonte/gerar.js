@@ -253,7 +253,7 @@ function paginaArtigo(a, publicados) {
   const minutos = Math.max(1, Math.round(contarPalavras(a.resposta + ' ' + a.corpo) / 200));
   const caminho = `/blog/${a.slug}/`;
 
-  const cta = trilha.cta === 'curso'
+  const cta = trilha.cta === 'redes' ? '' : trilha.cta === 'curso'
     ? `<div class="card porta cta-artigo">
         <span class="tag">Curso</span>
         <h3 style="margin-top:8px">Cansou de apertar botão no Gerenciador torcendo pra dar certo?</h3>
@@ -331,7 +331,7 @@ ${htmlFinal}
 ${a.pergunta ? `        <p class="pergunta-final"><strong>${inline(a.pergunta)}</strong> Me conta lá no Instagram, <a href="${C.REDES.instagram}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">@djhonatamkt</a>.</p>` : ''}
       </div>
       ${cta}
-      <div style="margin-top:16px">${blocoRedes()}</div>
+      <div style="margin-top:16px">${trilha.cta === 'redes' ? blocoRedes('Gostou? O resto do conteúdo sai nas redes') : blocoRedes()}</div>
       ${relacionados}
     </article>
   </div>`;
@@ -367,8 +367,8 @@ function paginaTrilha(id, publicados) {
 }
 
 function paginaBlog(publicados) {
-  const descricao = 'Artigos sobre Meta Ads e tráfego pago escritos por quem roda campanha todo dia, para quem anuncia sozinho e para clínicas.';
-  const trilhas = Object.entries(C.TRILHAS).map(([id, t]) => `<a class="card porta" href="/blog/${id}/">
+  const descricao = 'Tráfego pago, marketing digital e conteúdo, escritos por quem roda campanha todo dia. Para quem anuncia sozinho, para clínicas e para quem vive de marketing.';
+  const trilhas = Object.entries(C.TRILHAS).filter(([id]) => publicados.some((a) => a.trilha === id)).map(([id, t]) => `<a class="card porta" href="/blog/${id}/">
         <span class="tag">Trilha</span>
         <h3 style="margin-top:8px">${esc(t.nome)}</h3>
         <p>${esc(t.descricao)}</p>
@@ -379,7 +379,7 @@ function paginaBlog(publicados) {
   const conteudo = `<div class="wrap">
     <div style="padding:56px 0 72px">
       <div class="kicker">Blog</div>
-      <h1>Tráfego pago sem enrolação.</h1>
+      <h1>Tráfego e marketing sem enrolação.</h1>
       <p class="lead">${esc(descricao)}</p>
       <div class="grade grade-2">${trilhas}</div>
       <h2 style="margin-top:64px">Artigos recentes</h2>

@@ -35,6 +35,16 @@ module.exports = {
       descricao: 'Para donos de clínica e médicos: como anunciar dentro das regras do CFM, medir os contatos do WhatsApp e saber o que esperar de um gestor.',
       cta: 'contato',
     },
+    'marketing-digital': {
+      nome: 'Marketing digital',
+      descricao: 'Para quem trabalha com marketing ou toca o próprio negócio: estratégia, IA e o que muda de verdade no mercado, sem modinha.',
+      cta: 'curso',
+    },
+    'criacao-de-conteudo': {
+      nome: 'Criação de conteúdo',
+      descricao: 'Para quem quer aparecer nas redes sem virar refém do algoritmo: ideia, gancho, roteiro e constância.',
+      cta: 'redes',
+    },
   },
 
   // Páginas fora do blog que entram no sitemap. As de anúncio (/cadastro/, /quiz/, /quiz-anuncios/,
