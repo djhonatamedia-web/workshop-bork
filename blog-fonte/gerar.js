@@ -96,7 +96,7 @@ function markdown(md) {
     }
     const par = [];
     while (i < linhas.length && linhas[i].trim() && !/^(#{2,3}\s|\s*[-*]\s|\s*\d+[.)]\s|>|\|)/.test(linhas[i])) par.push(linhas[i++].trim());
-    out.push(`<p>${inline(par.join(' '))}</p>`);
+    out.push(`<p>${inline(par.join('\n')).replace(/\\\n/g, '<br />').replace(/\n/g, ' ')}</p>`);
   }
   return { html: out.join('\n'), titulos, blocos: out };
 }
@@ -249,6 +249,7 @@ function paginaArtigo(a, publicados) {
   const { html } = markdown(a.corpo);
   const faq = extrairFaq(a.corpo);
   const rascunho = a.status === 'rascunho';
+  const minutos = Math.max(1, Math.round(contarPalavras(a.resposta + ' ' + a.corpo) / 200));
   const caminho = `/blog/${a.slug}/`;
 
   const cta = trilha.cta === 'curso'
@@ -287,7 +288,7 @@ function paginaArtigo(a, publicados) {
       articleSection: trilha.nome,
       author: PESSOA,
       publisher: PESSOA,
-      speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.resposta p'] },
+      speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.abertura'] },
     },
     {
       '@context': 'https://schema.org',
@@ -310,11 +311,12 @@ function paginaArtigo(a, publicados) {
       <div class="autoria">
         <img src="${C.AVATAR}" width="40" height="40" alt="${esc(C.NOME)}" />
         <div>Por <a href="/sobre/"><strong>${esc(C.NOME)}</strong></a>, ${esc(C.CARGO.toLowerCase())}<br />
-        Publicado em <time datetime="${a.publicado}">${dataBR(a.publicado)}</time>${a.atualizado !== a.publicado ? ` · atualizado em <time datetime="${a.atualizado}">${dataBR(a.atualizado)}</time>` : ''}</div>
+        Publicado em <time datetime="${a.publicado}">${dataBR(a.publicado)}</time>${a.atualizado !== a.publicado ? ` · atualizado em <time datetime="${a.atualizado}">${dataBR(a.atualizado)}</time>` : ''} · ${minutos} min de leitura</div>
       </div>
-      <div class="resposta"><span class="rotulo">Resposta rápida</span><p>${inline(a.resposta)}</p></div>
+      <p class="abertura">${inline(a.resposta)}</p>
       <div class="conteudo">
 ${html}
+${a.pergunta ? `        <p class="pergunta-final"><strong>${inline(a.pergunta)}</strong> Me conta lá no Instagram, <a href="${C.REDES.instagram}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">@djhonatamkt</a>.</p>` : ''}
       </div>
       ${cta}
       <div style="margin-top:16px">${blocoRedes()}</div>
