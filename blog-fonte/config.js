@@ -12,6 +12,7 @@ module.exports = {
     instagram: 'https://www.instagram.com/djhonatamkt/',
     youtube: 'https://www.youtube.com/@djhonatamkt',
     tiktok: 'https://www.tiktok.com/@djhonatamkt',
+    linkedin: 'https://www.linkedin.com/in/djhonatamkt/',
   },
 
   FOTO: '/assets/djhonata-icon-720.webp',

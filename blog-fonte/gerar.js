@@ -239,6 +239,7 @@ function blocoRedes(titulo = 'Acompanhe o conteúdo nas redes') {
           <a class="btn btn-sec" href="${C.REDES.instagram}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">Instagram</a>
           <a class="btn btn-sec" href="${C.REDES.youtube}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">YouTube</a>
           <a class="btn btn-sec" href="${C.REDES.tiktok}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">TikTok</a>
+          <a class="btn btn-sec" href="${C.REDES.linkedin}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">LinkedIn</a>
         </p>
       </div>`;
 }
