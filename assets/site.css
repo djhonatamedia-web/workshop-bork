@@ -168,3 +168,4 @@ a.card.card-artigo { padding: 0; overflow: hidden; display: flex; flex-direction
 .calc-retorno strong { color: var(--ink); font-size: 2rem; }
 .calc-leitura { color: var(--ink); margin-top: 12px; }
 .calc-funil { color: var(--body); margin-top: 8px; font-size: .95rem; }
+.capa-trilha { width: 100%; max-width: 760px; height: auto; aspect-ratio: 1200 / 630; display: block; border-radius: 16px; border: 1px solid var(--line); margin: 8px 0 28px; }

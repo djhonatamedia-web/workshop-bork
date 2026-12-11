@@ -66,6 +66,39 @@ for (const arq of fs.readdirSync(ARTIGOS).filter((f) => f.endsWith('.md') && !f.
   feitas++;
   console.log('capa:', slug);
 }
+// Capas das trilhas: nome grande + descrição
+for (const [id, t] of Object.entries(C.TRILHAS)) {
+  const chave = 'trilha-' + id;
+  const hash = crypto.createHash('md5').update([VERSAO_TEMPLATE, 't1', t.nome, t.descricao].join('|')).digest('hex');
+  const destino = path.join(SAIDA, chave + '.png');
+  if (manifesto[chave] === hash && fs.existsSync(destino)) continue;
+  const cor = CORES[id] || '#e11d48';
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:1200px;height:630px;overflow:hidden}
+    body{background:#07090d;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#f4f6fa;position:relative;padding:80px}
+    .brilho{position:absolute;left:-160px;bottom:-260px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,${cor}66,transparent 65%)}
+    .linhas{position:absolute;right:70px;top:70px;display:flex;gap:14px}
+    .linhas i{display:block;width:14px;height:120px;border-radius:7px;background:${cor};opacity:.25}
+    .linhas i:nth-child(2){height:180px;opacity:.45}.linhas i:nth-child(3){height:240px;opacity:.7}.linhas i:nth-child(4){height:300px;opacity:1}
+    .tag,h1,p,.rodape{position:relative;z-index:1}
+    .tag{font-size:26px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:${cor}}
+    h1{font-size:${t.nome.length > 20 ? 92 : 108}px;line-height:1.02;font-weight:800;margin-top:22px;max-width:820px;letter-spacing:-.02em}
+    p{font-size:30px;line-height:1.35;color:#b8c0cc;margin-top:28px;max-width:860px}
+    .rodape{position:absolute!important;left:80px;bottom:56px;font-size:24px;color:#7f8898}
+    .rodape strong{color:#f4f6fa}
+  </style></head><body><div class="brilho"></div><div class="linhas"><i></i><i></i><i></i><i></i></div>
+    <div class="tag">Trilha</div><h1>${esc(t.nome)}</h1><p>${esc(t.descricao)}</p>
+    <div class="rodape"><strong>${esc(C.MARCA)}</strong> · por ${esc(C.NOME)}</div>
+  </body></html>`;
+  const tmp = path.join(os.tmpdir(), `capa-${chave}.html`);
+  fs.writeFileSync(tmp, html);
+  execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', `--screenshot=${destino}`, '--window-size=1200,630', 'file:///' + tmp.replace(/\\/g, '/')], { stdio: 'ignore' });
+  fs.unlinkSync(tmp);
+  manifesto[chave] = hash;
+  feitas++;
+  console.log('capa:', chave);
+}
 fs.writeFileSync(MANIFESTO, JSON.stringify(manifesto, null, 2));
 if (feitas) console.log(`Capas: ${feitas} nova(s).`);
 }

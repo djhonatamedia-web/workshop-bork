@@ -25,6 +25,8 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const dataCurta = (iso) => { const [a, m, d] = iso.split('-'); return `${+d} ${MESES[+m - 1]} ${a}`; };
 const slugify = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 const capaDe = (a) => `/assets/capas/${a.slug}.png`;
+const capaTrilha = (id) => `/assets/capas/trilha-${id}.png`;
+const temArquivo = (p) => fs.existsSync(path.join(RAIZ, p));
 const contarPalavras = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 
 function escrever(rel, html) {
@@ -407,21 +409,21 @@ function paginaTrilha(id, publicados) {
   const conteudo = `<div class="wrap">
     <nav class="migalha" aria-label="Você está em"><a href="/">Início</a> / <a href="/blog/">Blog</a></nav>
     <div style="padding:24px 0 72px">
+      ${temArquivo(capaTrilha(id)) ? `<img class="capa-trilha" src="${capaTrilha(id)}" width="1200" height="630" alt="Trilha ${esc(t.nome)}" />` : ''}
       <h1>${esc(t.nome)}</h1>
       <p class="lead">${esc(t.descricao)}</p>
       ${listaOuVazio(lista)}
     </div>
   </div>`;
-  return layout({ titulo: t.nome, descricao: t.descricao, caminho, conteudo, schema, menuAtivo: '/blog/', noindex: lista.length === 0 });
+  return layout({ titulo: t.nome, descricao: t.descricao, caminho, conteudo, schema, menuAtivo: '/blog/', noindex: lista.length === 0, imagem: temArquivo(capaTrilha(id)) ? capaTrilha(id) : '' });
 }
 
 function paginaBlog(publicados) {
   const descricao = 'Tráfego pago, marketing digital e conteúdo, escritos por quem roda campanha todo dia. Para quem anuncia sozinho, para clínicas e para quem vive de marketing.';
-  const trilhas = Object.entries(C.TRILHAS).filter(([id]) => publicados.some((a) => a.trilha === id)).map(([id, t]) => `<a class="card porta" href="/blog/${id}/">
-        <span class="tag">Trilha</span>
-        <h3 style="margin-top:8px">${esc(t.nome)}</h3>
-        <p>${esc(t.descricao)}</p>
-        <span class="mais">Ver artigos →</span>
+  const trilhas = Object.entries(C.TRILHAS).filter(([id]) => publicados.some((a) => a.trilha === id)).map(([id, t]) => `<a class="card porta card-artigo" href="/blog/${id}/">
+        ${temArquivo(capaTrilha(id)) ? `<img class="capa" src="${capaTrilha(id)}" width="1200" height="630" alt="Trilha ${esc(t.nome)}" loading="lazy" />` : ''}
+        <h3>${esc(t.nome)}</h3>
+        <span class="meta-card">${((n) => n === 1 ? "1 artigo" : n + " artigos")(publicados.filter((a) => a.trilha === id).length)} · Ver artigos →</span>
       </a>`).join('\n');
   const schema = [{ '@context': 'https://schema.org', '@type': 'Blog', name: `Blog do ${C.NOME}`, description: descricao, url: abs('/blog/'), inLanguage: 'pt-BR', author: PESSOA,
     blogPost: publicados.map((a) => ({ '@type': 'BlogPosting', headline: a.titulo, url: abs(`/blog/${a.slug}/`), datePublished: a.publicado })) }];
