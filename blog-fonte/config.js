@@ -1,0 +1,41 @@
+// Configuração do site orgânico (home, /sobre/, /blog/). Mude aqui, rode `node blog-fonte/gerar.js`.
+module.exports = {
+  URL: 'https://trafegodobasico.com.br',
+  NOME: 'Djhonata Filho',
+  CARGO: 'Gestor de tráfego pago',
+  MARCA: 'Tráfego do Básico',
+
+  // Atendimento (confirmado pelo Djhonata em 11/12/2026)
+  WHATSAPP: '5548988399690',
+
+  REDES: {
+    instagram: 'https://www.instagram.com/djhonatamkt/',
+    youtube: 'https://www.youtube.com/@djhonatamkt',
+    tiktok: 'https://www.tiktok.com/@djhonatamkt',
+  },
+
+  FOTO: '/assets/djhonata-icon-720.webp',
+  AVATAR: '/assets/djhonata-avatar-160.webp',
+  OG_IMAGEM: '/assets/djhonata-720.webp',
+
+  CURSO: {
+    nome: 'Meta Ads do Básico',
+    url: '/vendas/',
+  },
+
+  TRILHAS: {
+    'aprenda-meta-ads': {
+      nome: 'Aprenda Meta Ads',
+      descricao: 'Para quem quer anunciar sozinho: campanhas, orçamento, pixel e os erros que mais custam dinheiro no começo.',
+      cta: 'curso',
+    },
+    'trafego-para-clinicas': {
+      nome: 'Tráfego para clínicas',
+      descricao: 'Para donos de clínica e médicos: como anunciar dentro das regras do CFM, medir os contatos do WhatsApp e saber o que esperar de um gestor.',
+      cta: 'contato',
+    },
+  },
+
+  // Páginas que já existiam e continuam no sitemap (captura e venda).
+  SITEMAP_EXTRAS: ['/vendas/', '/links/', '/cadastro/', '/quiz/', '/quiz-anuncios/', '/diagnostico/'],
+};

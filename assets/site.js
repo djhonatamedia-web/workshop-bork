@@ -1,0 +1,61 @@
+/* Rastreamento das páginas orgânicas (home, /sobre/, /blog/).
+ * - PageView em toda página; ViewContent só em artigo (body[data-tipo="artigo"]), sem valor.
+ * - Cliques em [data-evento] viram evento PRÓPRIO (trackCustom), 1x por visita por evento.
+ * - Nunca dispara CliqueComprar nem InitiateCheckout: esses são das campanhas de venda.
+ * Pixel + /tracker (CAPI) com o mesmo event_id, para deduplicar. */
+(function () {
+  var PIXEL = '2168037397029380';
+  var GA4 = 'G-W35V426G6T';
+
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', PIXEL);
+
+  var g = document.createElement('script');
+  g.async = true; g.src = '/scripts/gtag.js?id=' + GA4;
+  document.head.appendChild(g);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', GA4);
+
+  function uid() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : Date.now() + '-' + Math.random().toString(36).slice(2);
+  }
+
+  function track(name, custom, isCustom) {
+    var id = uid();
+    try { fbq(isCustom ? 'trackCustom' : 'track', name, custom || {}, { eventID: id }); } catch (_) {}
+    fetch('/tracker', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({
+        event_name: name, event_id: id, event_time: Math.floor(Date.now() / 1000),
+        event_source_url: location.href, user_data: {}, custom_data: custom || {}
+      })
+    }).catch(function () {});
+  }
+
+  track('PageView', {});
+
+  var tipo = document.body.getAttribute('data-tipo');
+  var trilha = document.body.getAttribute('data-trilha') || '';
+  if (tipo === 'artigo') {
+    track('ViewContent', { content_type: 'artigo', content_category: trilha, content_name: document.title });
+  }
+
+  var enviados = {};
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('[data-evento]');
+    if (!a) return;
+    var nome = a.getAttribute('data-evento');
+    if (enviados[nome]) return;
+    enviados[nome] = true;
+    var dados = { origem: location.pathname, trilha: trilha, destino: a.getAttribute('href') || '' };
+    track(nome, dados, true);
+    try { gtag('event', nome === 'ContatoOrganico' ? 'contato_whatsapp_organico' : 'clique_curso_organico', dados); } catch (_) {}
+  });
+})();

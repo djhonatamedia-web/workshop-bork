@@ -1,0 +1,415 @@
+#!/usr/bin/env node
+// Gera as páginas orgânicas do site a partir de blog-fonte/:
+//   /index.html (home), /sobre/, /404.html, /blog/, /blog/<trilha>/, /blog/<slug>/, /sitemap.xml
+// Uso: node blog-fonte/gerar.js            (a partir da raiz do repo)
+//      ARTIGOS_DIR=/outra/pasta node ...   (para testar com artigos de fora)
+// Artigo com `status: rascunho` sai com noindex, faixa de aviso, fora das listas e do sitemap.
+// Arquivos em artigos/ que começam com "_" são ignorados (ex.: _modelo.md).
+
+const fs = require('fs');
+const path = require('path');
+const C = require('./config');
+const P = require('./paginas');
+
+const RAIZ = path.resolve(__dirname, '..');
+const ARTIGOS_DIR = process.env.ARTIGOS_DIR || path.join(__dirname, 'artigos');
+const HOJE = new Date().toISOString().slice(0, 10);
+
+// ---------- utilidades ----------
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const abs = (p) => C.URL + p;
+const jsonld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj, null, 2).replace(/</g, '\\u003c')}</script>`;
+const dataBR = (iso) => { const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
+const contarPalavras = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+
+function escrever(rel, html) {
+  const destino = path.join(RAIZ, rel);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.writeFileSync(destino, html);
+  gerados.push(rel);
+}
+const gerados = [];
+
+function linkWhats(texto) {
+  return `https://wa.me/${C.WHATSAPP}?text=${encodeURIComponent(texto)}`;
+}
+function linkCurso(campanha) {
+  const q = new URLSearchParams({ utm_source: 'blog', utm_medium: 'organico', utm_campaign: campanha });
+  return `${C.CURSO.url}?${q}`;
+}
+
+// ---------- markdown mínimo ----------
+function inline(t) {
+  let s = esc(t);
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, txt, url) => {
+    const externo = /^https?:\/\//.test(url) && !url.startsWith(C.URL);
+    return `<a href="${url}"${externo ? ' target="_blank" rel="noopener"' : ''}>${txt}</a>`;
+  });
+  return s;
+}
+
+function markdown(md) {
+  const linhas = md.replace(/\r/g, '').split('\n');
+  const out = [];
+  const titulos = []; // {nivel, texto}
+  let i = 0;
+  while (i < linhas.length) {
+    const l = linhas[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^(#{2,3})\s+(.*)$/))) {
+      const nivel = m[1].length;
+      titulos.push({ nivel, texto: m[2].trim(), pos: out.length });
+      out.push(`<h${nivel}>${inline(m[2].trim())}</h${nivel}>`);
+      i++; continue;
+    }
+    if (/^\s*[-*]\s+/.test(l)) {
+      const itens = [];
+      while (i < linhas.length && /^\s*[-*]\s+/.test(linhas[i])) itens.push(linhas[i++].replace(/^\s*[-*]\s+/, ''));
+      out.push('<ul>' + itens.map((x) => `<li>${inline(x)}</li>`).join('') + '</ul>');
+      continue;
+    }
+    if (/^\s*\d+[.)]\s+/.test(l)) {
+      const itens = [];
+      while (i < linhas.length && /^\s*\d+[.)]\s+/.test(linhas[i])) itens.push(linhas[i++].replace(/^\s*\d+[.)]\s+/, ''));
+      out.push('<ol>' + itens.map((x) => `<li>${inline(x)}</li>`).join('') + '</ol>');
+      continue;
+    }
+    if (/^>\s?/.test(l)) {
+      const q = [];
+      while (i < linhas.length && /^>\s?/.test(linhas[i])) q.push(linhas[i++].replace(/^>\s?/, ''));
+      out.push(`<blockquote><p>${inline(q.join(' '))}</p></blockquote>`);
+      continue;
+    }
+    if (/^\|/.test(l)) {
+      const rows = [];
+      while (i < linhas.length && /^\|/.test(linhas[i])) rows.push(linhas[i++]);
+      const cel = (r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const cab = cel(rows[0]);
+      const corpo = rows.slice(2).map(cel);
+      out.push('<table><thead><tr>' + cab.map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' +
+        corpo.map((r) => '<tr>' + r.map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
+      continue;
+    }
+    const par = [];
+    while (i < linhas.length && linhas[i].trim() && !/^(#{2,3}\s|\s*[-*]\s|\s*\d+[.)]\s|>|\|)/.test(linhas[i])) par.push(linhas[i++].trim());
+    out.push(`<p>${inline(par.join(' '))}</p>`);
+  }
+  return { html: out.join('\n'), titulos, blocos: out };
+}
+
+// FAQ: dentro de "## Perguntas frequentes", cada "### pergunta" + parágrafos viram FAQPage.
+function extrairFaq(md) {
+  const sec = md.split(/^## /m).find((s) => /^perguntas frequentes/i.test(s));
+  if (!sec) return [];
+  return sec.split(/^### /m).slice(1).map((bloco) => {
+    const [q, ...resto] = bloco.split('\n');
+    const texto = resto.join(' ').replace(/\s+/g, ' ').replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
+    return { q: q.trim(), a: texto };
+  }).filter((x) => x.q && x.a);
+}
+
+// ---------- leitura dos artigos ----------
+function lerArtigo(arquivo) {
+  const bruto = fs.readFileSync(arquivo, 'utf8').replace(/^\uFEFF/, '');
+  const m = bruto.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+  if (!m) throw new Error(`${arquivo}: falta o cabeçalho entre --- e ---`);
+  const meta = {};
+  for (const linha of m[1].split(/\r?\n/)) {
+    const k = linha.match(/^(\w+):\s*(.*)$/);
+    if (k) meta[k[1]] = k[2].trim().replace(/^"(.*)"$/, '$1');
+  }
+  const obrig = ['titulo', 'slug', 'trilha', 'descricao', 'resposta', 'publicado', 'status'];
+  for (const k of obrig) if (!meta[k]) throw new Error(`${path.basename(arquivo)}: campo obrigatório "${k}" vazio`);
+  if (!C.TRILHAS[meta.trilha]) throw new Error(`${path.basename(arquivo)}: trilha "${meta.trilha}" não existe em config.js`);
+  if (!/^[a-z0-9-]+$/.test(meta.slug)) throw new Error(`${path.basename(arquivo)}: slug só com a-z, 0-9 e hífen`);
+  if (!['rascunho', 'publicado'].includes(meta.status)) throw new Error(`${path.basename(arquivo)}: status deve ser rascunho ou publicado`);
+  meta.atualizado = meta.atualizado || meta.publicado;
+  const palavrasResposta = contarPalavras(meta.resposta);
+  if (palavrasResposta < 35 || palavrasResposta > 70) {
+    console.warn(`  ⚠ ${meta.slug}: resposta direta com ${palavrasResposta} palavras (alvo: 40–60)`);
+  }
+  return { ...meta, corpo: m[2].replace(/<!--[\s\S]*?-->/g, ''), arquivo };
+}
+
+function carregarArtigos() {
+  if (!fs.existsSync(ARTIGOS_DIR)) return [];
+  const lista = fs.readdirSync(ARTIGOS_DIR)
+    .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
+    .map((f) => lerArtigo(path.join(ARTIGOS_DIR, f)));
+  const slugs = new Set();
+  for (const a of lista) {
+    if (slugs.has(a.slug)) throw new Error(`slug repetido: ${a.slug}`);
+    if (C.TRILHAS[a.slug]) throw new Error(`slug ${a.slug} colide com uma trilha`);
+    slugs.add(a.slug);
+  }
+  return lista.sort((a, b) => b.publicado.localeCompare(a.publicado));
+}
+
+// ---------- layout ----------
+const PESSOA = {
+  '@type': 'Person',
+  '@id': `${C.URL}/sobre/#pessoa`,
+  name: C.NOME,
+  jobTitle: C.CARGO,
+  url: `${C.URL}/sobre/`,
+  image: abs(C.FOTO),
+  sameAs: Object.values(C.REDES),
+};
+
+function layout({ titulo, descricao, caminho, conteudo, schema = [], noindex = false, tipo = 'pagina', trilha = '', ogTipo = 'website', menuAtivo = '', faixa = '' }) {
+  const canonical = caminho ? abs(caminho) : '';
+  const tituloCompleto = titulo.includes(C.NOME) ? titulo : `${titulo} · ${C.NOME}`;
+  const menu = [['/blog/', 'Blog'], ['/sobre/', 'Sobre'], [C.CURSO.url, 'Curso']]
+    .map(([h, t]) => `<a href="${h}"${menuAtivo === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(tituloCompleto)}</title>
+  <meta name="description" content="${esc(descricao)}" />
+  ${noindex ? '<meta name="robots" content="noindex, follow" />' : '<meta name="robots" content="index, follow, max-image-preview:large" />'}
+  ${canonical ? `<link rel="canonical" href="${canonical}" />` : ''}
+  <meta name="theme-color" content="#07090d" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:type" content="${ogTipo}" />
+  <meta property="og:title" content="${esc(titulo)}" />
+  <meta property="og:description" content="${esc(descricao)}" />
+  ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
+  <meta property="og:image" content="${abs(C.OG_IMAGEM)}" />
+  <meta property="og:site_name" content="${esc(C.NOME)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="${C.AVATAR}" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  ${schema.map(jsonld).join('\n  ')}
+</head>
+<body data-tipo="${tipo}"${trilha ? ` data-trilha="${trilha}"` : ''}>
+${faixa}
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="avatar" src="${C.AVATAR}" width="32" height="32" alt="" />${esc(C.NOME)} <small>· ${esc(C.CARGO.toLowerCase())}</small></a>
+    <nav class="menu" aria-label="Principal">${menu}</nav>
+  </div>
+</header>
+<main>
+${conteudo}
+</main>
+<footer>
+  <div class="wrap">
+    <div>© ${HOJE.slice(0, 4)} ${esc(C.NOME)}</div>
+    <nav aria-label="Rodapé">
+      <a href="/blog/">Blog</a>
+      <a href="/sobre/">Sobre</a>
+      <a href="${C.CURSO.url}">Curso ${esc(C.CURSO.nome)}</a>
+      <a href="${C.REDES.instagram}" target="_blank" rel="noopener">Instagram</a>
+      <a href="${C.REDES.youtube}" target="_blank" rel="noopener">YouTube</a>
+      <a href="${C.REDES.tiktok}" target="_blank" rel="noopener">TikTok</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function cartaoArtigo(a) {
+  return `<a class="card" href="/blog/${a.slug}/">
+        <span class="tag">${esc(C.TRILHAS[a.trilha].nome)}</span>
+        <h3 style="margin-top:8px">${esc(a.titulo)}</h3>
+        <p>${esc(a.descricao)}</p>
+        <span class="mais">Ler artigo →</span>
+      </a>`;
+}
+
+function listaOuVazio(artigos) {
+  if (!artigos.length) return `<div class="vazio">Os primeiros artigos estão sendo escritos. Enquanto isso, tem conteúdo saindo no <a href="${C.REDES.instagram}" target="_blank" rel="noopener">Instagram</a> e no <a href="${C.REDES.youtube}" target="_blank" rel="noopener">YouTube</a>.</div>`;
+  return `<div class="grade grade-2">${artigos.map(cartaoArtigo).join('\n')}</div>`;
+}
+
+function blocoRedes(titulo = 'Acompanhe o conteúdo nas redes') {
+  return `<div class="card">
+        <h3>${esc(titulo)}</h3>
+        <p>Dicas de tráfego pago sem enrolação, no formato de cada rede.</p>
+        <p style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">
+          <a class="btn btn-sec" href="${C.REDES.instagram}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">Instagram</a>
+          <a class="btn btn-sec" href="${C.REDES.youtube}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">YouTube</a>
+          <a class="btn btn-sec" href="${C.REDES.tiktok}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">TikTok</a>
+        </p>
+      </div>`;
+}
+
+// ---------- páginas ----------
+function paginaArtigo(a, publicados) {
+  const trilha = C.TRILHAS[a.trilha];
+  const { html } = markdown(a.corpo);
+  const faq = extrairFaq(a.corpo);
+  const rascunho = a.status === 'rascunho';
+  const caminho = `/blog/${a.slug}/`;
+
+  const cta = trilha.cta === 'curso'
+    ? `<div class="card porta cta-artigo">
+        <span class="tag">Curso</span>
+        <h3 style="margin-top:8px">Cansou de apertar botão no Gerenciador torcendo pra dar certo?</h3>
+        <p>No ${esc(C.CURSO.nome)} eu monto com você, na tela, campanha de WhatsApp, de cadastro, de vendas e de remarketing. Sem teoria de duas horas pra apertar três botões.</p>
+        <a class="btn" href="${linkCurso(a.slug)}" data-evento="CliqueCursoOrganico">Conhecer o curso</a>
+      </div>`
+    : `<div class="card porta cta-artigo">
+        <span class="tag">Gestão de tráfego</span>
+        <h3 style="margin-top:8px">Quer que eu dê uma olhada nos anúncios da sua clínica?</h3>
+        <p>Me chama no WhatsApp e conta o que você anuncia hoje. Quem responde sou eu, não um robô com nome de gente.</p>
+        <a class="btn" href="${linkWhats(`Oi, Djhonata! Li o artigo "${a.titulo}" no blog e quero conversar sobre os anúncios da minha clínica.`)}" target="_blank" rel="noopener" data-evento="ContatoOrganico">Falar no WhatsApp</a>
+      </div>`;
+
+  const outros = publicados.filter((x) => x.trilha === a.trilha && x.slug !== a.slug).slice(0, 3);
+  const relacionados = outros.length
+    ? `<div class="relacionados"><div class="eyebrow">Continue lendo</div><div class="grade">${outros.map(cartaoArtigo).join('\n')}</div></div>`
+    : '';
+
+  const migalhas = [['Início', '/'], ['Blog', '/blog/'], [trilha.nome, `/blog/${a.trilha}/`], [a.titulo, caminho]];
+  const schema = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      '@id': `${abs(caminho)}#artigo`,
+      headline: a.titulo,
+      description: a.descricao,
+      abstract: a.resposta.replace(/\*\*/g, ''),
+      inLanguage: 'pt-BR',
+      datePublished: a.publicado,
+      dateModified: a.atualizado,
+      mainEntityOfPage: abs(caminho),
+      image: abs(C.OG_IMAGEM),
+      articleSection: trilha.nome,
+      author: PESSOA,
+      publisher: PESSOA,
+      speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.resposta p'] },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: migalhas.map(([nome, url], i) => ({ '@type': 'ListItem', position: i + 1, name: nome, item: abs(url) })),
+    },
+  ];
+  if (faq.length) {
+    schema.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    });
+  }
+
+  const conteudo = `<div class="wrap estreito">
+    <nav class="migalha" aria-label="Você está em">${migalhas.slice(0, -1).map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' / ')}</nav>
+    <article class="artigo">
+      <h1>${esc(a.titulo)}</h1>
+      <div class="autoria">
+        <img src="${C.AVATAR}" width="40" height="40" alt="${esc(C.NOME)}" />
+        <div>Por <a href="/sobre/"><strong>${esc(C.NOME)}</strong></a>, ${esc(C.CARGO.toLowerCase())}<br />
+        Publicado em <time datetime="${a.publicado}">${dataBR(a.publicado)}</time>${a.atualizado !== a.publicado ? ` · atualizado em <time datetime="${a.atualizado}">${dataBR(a.atualizado)}</time>` : ''}</div>
+      </div>
+      <div class="resposta"><span class="rotulo">Resposta rápida</span><p>${inline(a.resposta)}</p></div>
+      <div class="conteudo">
+${html}
+      </div>
+      ${cta}
+      <div style="margin-top:16px">${blocoRedes()}</div>
+      ${relacionados}
+    </article>
+  </div>`;
+
+  return layout({
+    titulo: a.titulo, descricao: a.descricao, caminho, conteudo, schema,
+    noindex: rascunho, tipo: 'artigo', trilha: a.trilha, ogTipo: 'article', menuAtivo: '/blog/',
+    faixa: rascunho ? '<div class="rascunho">Rascunho em revisão · não indexado</div>' : '',
+  });
+}
+
+function paginaTrilha(id, publicados) {
+  const t = C.TRILHAS[id];
+  const caminho = `/blog/${id}/`;
+  const lista = publicados.filter((a) => a.trilha === id);
+  const schema = [
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.nome, description: t.descricao, url: abs(caminho), author: PESSOA,
+      hasPart: lista.map((a) => ({ '@type': 'BlogPosting', headline: a.titulo, url: abs(`/blog/${a.slug}/`) })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: abs('/blog/') },
+      { '@type': 'ListItem', position: 3, name: t.nome, item: abs(caminho) }] },
+  ];
+  const conteudo = `<div class="wrap">
+    <nav class="migalha" aria-label="Você está em"><a href="/">Início</a> / <a href="/blog/">Blog</a></nav>
+    <div style="padding:24px 0 72px">
+      <h1>${esc(t.nome)}</h1>
+      <p class="lead">${esc(t.descricao)}</p>
+      ${listaOuVazio(lista)}
+    </div>
+  </div>`;
+  return layout({ titulo: t.nome, descricao: t.descricao, caminho, conteudo, schema, menuAtivo: '/blog/' });
+}
+
+function paginaBlog(publicados) {
+  const descricao = 'Artigos sobre Meta Ads e tráfego pago escritos por quem roda campanha todo dia, para quem anuncia sozinho e para clínicas.';
+  const trilhas = Object.entries(C.TRILHAS).map(([id, t]) => `<a class="card porta" href="/blog/${id}/">
+        <span class="tag">Trilha</span>
+        <h3 style="margin-top:8px">${esc(t.nome)}</h3>
+        <p>${esc(t.descricao)}</p>
+        <span class="mais">Ver artigos →</span>
+      </a>`).join('\n');
+  const schema = [{ '@context': 'https://schema.org', '@type': 'Blog', name: `Blog do ${C.NOME}`, description: descricao, url: abs('/blog/'), inLanguage: 'pt-BR', author: PESSOA,
+    blogPost: publicados.map((a) => ({ '@type': 'BlogPosting', headline: a.titulo, url: abs(`/blog/${a.slug}/`), datePublished: a.publicado })) }];
+  const conteudo = `<div class="wrap">
+    <div style="padding:56px 0 72px">
+      <div class="kicker">Blog</div>
+      <h1>Tráfego pago sem enrolação.</h1>
+      <p class="lead">${esc(descricao)}</p>
+      <div class="grade grade-2">${trilhas}</div>
+      <h2 style="margin-top:64px">Artigos recentes</h2>
+      ${listaOuVazio(publicados.slice(0, 10))}
+    </div>
+  </div>`;
+  return layout({ titulo: 'Blog', descricao, caminho: '/blog/', conteudo, schema, menuAtivo: '/blog/' });
+}
+
+function sitemap(publicados) {
+  const urls = [
+    ['/', HOJE], ['/sobre/', HOJE], ['/blog/', publicados[0]?.atualizado || HOJE],
+    ...Object.keys(C.TRILHAS).map((id) => [`/blog/${id}/`, publicados.find((a) => a.trilha === id)?.atualizado || HOJE]),
+    ...publicados.map((a) => [`/blog/${a.slug}/`, a.atualizado]),
+    ...C.SITEMAP_EXTRAS.map((p) => [p, null]),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([u, d]) => `  <url>\n    <loc>${abs(u)}</loc>${d ? `\n    <lastmod>${d}</lastmod>` : ''}\n  </url>`).join('\n')}
+</urlset>
+`;
+}
+
+// ---------- execução ----------
+const artigos = carregarArtigos();
+const publicados = artigos.filter((a) => a.status === 'publicado');
+const ctx = { C, esc, abs, layout, PESSOA, linkWhats, linkCurso, cartaoArtigo, listaOuVazio, blocoRedes, publicados };
+
+escrever('index.html', P.home(ctx));
+escrever('sobre/index.html', P.sobre(ctx));
+escrever('404.html', P.naoEncontrado(ctx));
+escrever('blog/index.html', paginaBlog(publicados));
+for (const id of Object.keys(C.TRILHAS)) escrever(`blog/${id}/index.html`, paginaTrilha(id, publicados));
+for (const a of artigos) escrever(`blog/${a.slug}/index.html`, paginaArtigo(a, publicados));
+escrever('sitemap.xml', sitemap(publicados));
+
+// Remove pastas de artigos que não existem mais na fonte.
+const validos = new Set([...Object.keys(C.TRILHAS), ...artigos.map((a) => a.slug)]);
+const dirBlog = path.join(RAIZ, 'blog');
+for (const d of fs.readdirSync(dirBlog, { withFileTypes: true })) {
+  if (d.isDirectory() && !validos.has(d.name)) {
+    fs.rmSync(path.join(dirBlog, d.name), { recursive: true });
+    console.log(`  removido blog/${d.name}/ (não está mais em artigos/)`);
+  }
+}
+
+console.log(`Gerado: ${gerados.length} arquivos · ${publicados.length} publicado(s), ${artigos.length - publicados.length} rascunho(s)`);
