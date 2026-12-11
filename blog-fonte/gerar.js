@@ -266,7 +266,18 @@ function paginaArtigo(a, publicados) {
         <a class="btn" href="${linkWhats(`Oi, Djhonata! Li o artigo "${a.titulo}" no blog e quero conversar sobre os anúncios da minha clínica.`)}" target="_blank" rel="noopener" data-evento="ContatoOrganico">Falar no WhatsApp</a>
       </div>`;
 
-  const outros = publicados.filter((x) => x.trilha === a.trilha && x.slug !== a.slug).slice(0, 3);
+  // Sugestões: primeiro a mesma trilha, depois a outra, até 3 (o mais recente primeiro).
+  const outros = [
+    ...publicados.filter((x) => x.trilha === a.trilha && x.slug !== a.slug),
+    ...publicados.filter((x) => x.trilha !== a.trilha),
+  ].slice(0, 3);
+  // "Leia também" no meio do texto: antes do 3º H2 (ou do 2º, se o artigo for curto).
+  const h2s = [...html.matchAll(/<h2[ >]/g)].map((m) => m.index);
+  const ponto = h2s[2] ?? h2s[1];
+  const leia = outros[0] && ponto !== undefined
+    ? `<p class="leia-tambem"><span>Leia também</span><a href="/blog/${outros[0].slug}/">${esc(outros[0].titulo)}</a></p>\n`
+    : '';
+  const htmlFinal = leia ? html.slice(0, ponto) + leia + html.slice(ponto) : html;
   const relacionados = outros.length
     ? `<div class="relacionados"><div class="eyebrow">Continue lendo</div><div class="grade">${outros.map(cartaoArtigo).join('\n')}</div></div>`
     : '';
@@ -315,7 +326,7 @@ function paginaArtigo(a, publicados) {
       </div>
       <p class="abertura">${inline(a.resposta)}</p>
       <div class="conteudo">
-${html}
+${htmlFinal}
 ${a.pergunta ? `        <p class="pergunta-final"><strong>${inline(a.pergunta)}</strong> Me conta lá no Instagram, <a href="${C.REDES.instagram}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">@djhonatamkt</a>.</p>` : ''}
       </div>
       ${cta}
