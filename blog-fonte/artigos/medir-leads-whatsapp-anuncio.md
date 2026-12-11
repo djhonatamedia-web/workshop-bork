@@ -77,6 +77,8 @@ Repare: não tem "alcance", não tem "curtida", não tem "impressões". Tem cont
 
 Sem rastreio, essa mesma clínica teria só "60 conversas" no Gerenciador, e nenhuma ideia de quais delas viraram os R$ 26 mil.
 
+Já tem os números do seu mês? Coloque na [calculadora para clínicas](/calculadora/) e veja quanto custou cada paciente.
+
 ## Os erros que mais derrubam o rastreio
 
 Já vi de tudo. Os campeões:

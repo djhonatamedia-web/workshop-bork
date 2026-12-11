@@ -147,3 +147,24 @@ a.card.card-artigo { padding: 0; overflow: hidden; display: flex; flex-direction
 .compartilhar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 24px 0 32px; font-size: .9rem; color: var(--muted); }
 .compartilhar a, .compartilhar button { font: inherit; color: var(--ink); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; text-decoration: none; cursor: pointer; }
 .compartilhar a:hover, .compartilhar button:hover { border-color: rgba(225,29,72,.45); }
+
+/* calculadora */
+.calc { margin-top: 32px; display: grid; gap: 20px; }
+.calc fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 6px; background: var(--glass); }
+.calc legend { padding: 0 8px; color: var(--ink); font-weight: 700; }
+.calc-campo { display: block; margin-bottom: 16px; }
+.calc-campo span { display: block; color: var(--ink); font-size: .95rem; margin-bottom: 6px; }
+.calc-campo small { display: block; color: var(--muted); font-size: .8rem; margin-top: 4px; }
+.calc-input { display: flex; align-items: center; gap: 8px; background: #0d1117; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+.calc-input:focus-within { border-color: rgba(225,29,72,.6); }
+.calc-input i { font-style: normal; color: var(--muted); }
+.calc-input input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 1.05rem; padding: 12px 0; }
+.calc-resultado { margin-top: 28px; border: 1px solid rgba(225,29,72,.35); border-radius: 16px; padding: 22px; background: linear-gradient(135deg, rgba(225,29,72,.10), transparent 70%); }
+.calc-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+@media (min-width: 640px) { .calc-grade { grid-template-columns: repeat(3, 1fr); } }
+.calc-grade span, .calc-retorno span { display: block; font-size: .8rem; color: var(--muted); }
+.calc-grade strong { color: var(--ink); font-size: 1.2rem; }
+.calc-retorno { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.calc-retorno strong { color: var(--ink); font-size: 2rem; }
+.calc-leitura { color: var(--ink); margin-top: 12px; }
+.calc-funil { color: var(--body); margin-top: 8px; font-size: .95rem; }

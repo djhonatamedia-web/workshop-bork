@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora: quanto custa cada paciente do anúncio</title>
+  <meta name="description" content="Calculadora gratuita para clínicas: coloque verba, contatos, agendamentos e ticket e descubra o custo por paciente e quanto voltou de cada real investido em anúncio." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://trafegodobasico.com.br/calculadora/" />
+  <meta name="theme-color" content="#07090d" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Calculadora de anúncios para clínicas" />
+  <meta property="og:description" content="Calculadora gratuita para clínicas: coloque verba, contatos, agendamentos e ticket e descubra o custo por paciente e quanto voltou de cada real investido em anúncio." />
+  <meta property="og:url" content="https://trafegodobasico.com.br/calculadora/" />
+  <meta property="og:image" content="https://trafegodobasico.com.br/assets/djhonata-720.webp" />
+  
+  <meta property="og:site_name" content="Djhonata Filho" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/djhonata-avatar-160.webp" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Calculadora de retorno de anúncios para clínicas",
+  "url": "https://trafegodobasico.com.br/calculadora/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "pt-BR",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "BRL"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://trafegodobasico.com.br/sobre/#pessoa",
+    "name": "Djhonata Filho",
+    "jobTitle": "Gestor de tráfego pago",
+    "url": "https://trafegodobasico.com.br/sobre/",
+    "image": "https://trafegodobasico.com.br/assets/djhonata-icon-720.webp",
+    "sameAs": [
+      "https://www.instagram.com/djhonatamkt/",
+      "https://www.youtube.com/@djhonatamkt",
+      "https://www.tiktok.com/@djhonatamkt",
+      "https://www.linkedin.com/in/djhonatamkt/"
+    ]
+  },
+  "description": "Calculadora gratuita para clínicas: coloque verba, contatos, agendamentos e ticket e descubra o custo por paciente e quanto voltou de cada real investido em anúncio."
+}</script>
+</head>
+<body data-tipo="ferramenta">
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="avatar" src="/assets/djhonata-avatar-160.webp" width="32" height="32" alt="" />Djhonata Filho <small>· gestor de tráfego pago</small></a>
+    <nav class="menu" aria-label="Principal"><a href="/blog/">Blog</a><a href="/sobre/">Sobre</a><a href="/vendas/">Curso</a></nav>
+  </div>
+</header>
+<main>
+<div class="wrap estreito">
+    <div style="padding:56px 0 72px">
+      <div class="kicker">Ferramenta gratuita</div>
+      <h1>Quanto custa cada paciente que vem do seu anúncio?</h1>
+      <p class="lead">Coloque os números do último mês. A conta mostra quanto você pagou por contato, por agendamento e por paciente, e quanto voltou de cada real investido. Nada é enviado: a conta acontece no seu navegador.</p>
+
+      <form class="calc" id="calc" onsubmit="return false">
+        <fieldset><legend>O que você investiu no mês</legend>
+          <label class="calc-campo"><span>Verba de anúncio</span>
+          <div class="calc-input"><i>R$</i><input id="verba" type="number" inputmode="decimal" min="0" step="any" value="700" /></div>
+          <small>O que saiu para a Meta ou o Google.</small></label>
+          <label class="calc-campo"><span>Gestão e ferramentas</span>
+          <div class="calc-input"><i>R$</i><input id="gestao" type="number" inputmode="decimal" min="0" step="any" value="1800" /></div>
+          <small>Gestor, agência, CRM. Se você mesmo cuida, coloque 0.</small></label>
+        </fieldset>
+        <fieldset><legend>O que aconteceu</legend>
+          <label class="calc-campo"><span>Contatos que chegaram</span>
+          <div class="calc-input"><input id="contatos" type="number" inputmode="decimal" min="0" step="any" value="40" /></div>
+          <small>Conversas no WhatsApp ou cadastros vindos do anúncio.</small></label>
+          <label class="calc-campo"><span>Desses, quantos % agendaram</span>
+          <div class="calc-input"><input id="agendou" type="number" inputmode="decimal" min="0" step="any" value="30" /><i>%</i></div>
+          <small>Avaliação ou consulta marcada.</small></label>
+          <label class="calc-campo"><span>Dos agendados, quantos % compareceram</span>
+          <div class="calc-input"><input id="compareceu" type="number" inputmode="decimal" min="0" step="any" value="80" /><i>%</i></div>
+          <small>Quem apareceu de fato.</small></label>
+          <label class="calc-campo"><span>Dos que vieram, quantos % fecharam</span>
+          <div class="calc-input"><input id="fechou" type="number" inputmode="decimal" min="0" step="any" value="50" /><i>%</i></div>
+          <small>Compraram o procedimento ou o tratamento.</small></label>
+          <label class="calc-campo"><span>Ticket médio por paciente</span>
+          <div class="calc-input"><i>R$</i><input id="ticket" type="number" inputmode="decimal" min="0" step="any" value="1500" /></div>
+          <small>Quanto, em média, cada paciente novo pagou.</small></label>
+        </fieldset>
+      </form>
+
+      <section class="calc-resultado" aria-live="polite">
+        <div class="calc-grade">
+          <div><span>Investimento total</span><strong id="r-invest">-</strong></div>
+          <div><span>Custo por contato</span><strong id="r-contato">-</strong></div>
+          <div><span>Custo por agendamento</span><strong id="r-agend">-</strong></div>
+          <div><span>Custo por paciente</span><strong id="r-paciente">-</strong></div>
+          <div><span>Pacientes novos</span><strong id="r-pacientes">-</strong></div>
+          <div><span>Faturamento</span><strong id="r-fat">-</strong></div>
+        </div>
+        <div class="calc-retorno"><span>Para cada R$ 1 investido, voltaram</span><strong id="r-retorno">-</strong></div>
+        <p class="calc-leitura" id="r-leitura"></p>
+        <p class="calc-funil" id="r-funil"></p>
+      </section>
+
+      <div class="card porta" style="margin-top:32px">
+        <span class="tag">Quer ajuda com esses números?</span>
+        <h3 style="margin-top:8px">Me manda o resultado no WhatsApp</h3>
+        <p>O botão já leva a sua conta pronta. Eu olho e te digo onde está o gargalo. Quem responde sou eu, não um robô com nome de gente.</p>
+        <a class="btn" id="calc-whats" href="https://wa.me/5548988399690" target="_blank" rel="noopener" data-evento="ContatoOrganico" style="margin-top:18px">Enviar meu resultado</a>
+      </div>
+
+      <div class="conteudo" style="margin-top:40px">
+        <h2>Como ler o resultado</h2>
+        <p><strong>Custo por paciente</strong> é o número que importa. Custo por contato baixo engana: contato barato que não agenda sai caro.</p>
+        <p><strong>Retorno</strong> é o faturamento dividido por tudo o que você investiu. Abaixo de 1, o anúncio está custando mais do que trazendo. Lembre que faturamento não é lucro: desconte o custo do procedimento antes de comemorar.</p>
+        <p>Não tem os números? Esse é o primeiro problema a resolver. Escrevi sobre isso em <a href="/blog/medir-leads-whatsapp-anuncio/">como medir os leads do WhatsApp que vêm de anúncio</a> e em <a href="/blog/quanto-custa-gestor-de-trafego-clinica/">quanto custa um gestor de tráfego para clínica</a>.</p>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var num = function (id) { var v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; };
+    var brl = function (v) { return isFinite(v) && v > 0 ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v < 100 ? 2 : 0 }) : '-'; };
+    var dec = function (v, c) { return v.toLocaleString('pt-BR', { maximumFractionDigits: c, minimumFractionDigits: c }); };
+    function calcular() {
+      var invest = num('verba') + num('gestao');
+      var contatos = num('contatos');
+      var agend = contatos * num('agendou') / 100;
+      var vieram = agend * num('compareceu') / 100;
+      var pacientes = vieram * num('fechou') / 100;
+      var fat = pacientes * num('ticket');
+      var retorno = invest ? fat / invest : 0;
+      $('r-invest').textContent = brl(invest);
+      $('r-contato').textContent = contatos ? brl(invest / contatos) : '-';
+      $('r-agend').textContent = agend ? brl(invest / agend) : '-';
+      $('r-paciente').textContent = pacientes ? brl(invest / pacientes) : '-';
+      $('r-pacientes').textContent = dec(pacientes, pacientes < 10 ? 1 : 0);
+      $('r-fat').textContent = brl(fat);
+      $('r-retorno').textContent = invest ? 'R$ ' + dec(retorno, 2) : '-';
+      var leitura = !invest || !contatos ? 'Preencha o investimento e os contatos para ver a conta.'
+        : retorno < 1 ? 'O anúncio está custando mais do que trazendo. Antes de aumentar a verba, descubra em qual etapa os pacientes estão se perdendo.'
+        : retorno < 3 ? 'O anúncio se paga, mas a margem é apertada. Desconte o custo do procedimento: pode estar sobrando pouco.'
+        : 'Cada real investido está voltando várias vezes. Se a agenda comporta, esse é o momento de pensar em escalar com cuidado.';
+      $('r-leitura').textContent = leitura;
+      var etapas = [['o agendamento', num('agendou'), 'Se pouca gente agenda, olhe a velocidade e o jeito de responder no WhatsApp.'], ['o comparecimento', num('compareceu'), 'Se muita gente falta, confirme a consulta na véspera e no dia.'], ['o fechamento', num('fechou'), 'Se pouca gente fecha, revise a oferta e a conversa na consulta.']];
+      var pior = etapas.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+      $('r-funil').textContent = contatos ? 'A etapa que mais perde gente no seu funil é ' + pior[0] + ': só ' + dec(pior[1], 0) + '% passam dela. ' + pior[2] : '';
+      var msg = 'Oi, Djhonata! Fiz a conta na calculadora do site: investi ' + brl(invest) + ', chegaram ' + dec(contatos, 0) + ' contatos, custo por paciente de ' + (pacientes ? brl(invest / pacientes) : '-') + ' e retorno de R$ ' + dec(retorno, 2) + ' por real. Quero entender onde melhorar.';
+      $('calc-whats').href = 'https://wa.me/5548988399690?text=' + encodeURIComponent(msg);
+    }
+    document.getElementById('calc').addEventListener('input', calcular);
+    calcular();
+  })();
+  </script>
+</main>
+<footer>
+  <div class="wrap">
+    <div>© 2026 Djhonata Filho</div>
+    <nav aria-label="Rodapé">
+      <a href="/blog/">Blog</a>
+      <a href="/sobre/">Sobre</a>
+      <a href="/vendas/">Curso Meta Ads do Básico</a>
+      <a href="https://www.instagram.com/djhonatamkt/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.youtube.com/@djhonatamkt" target="_blank" rel="noopener">YouTube</a>
+      <a href="https://www.tiktok.com/@djhonatamkt" target="_blank" rel="noopener">TikTok</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -5,6 +5,7 @@
 ## Páginas
 - [Sobre o autor](https://trafegodobasico.com.br/sobre/)
 - [Blog](https://trafegodobasico.com.br/blog/)
+- [Calculadora de anúncios para clínicas](https://trafegodobasico.com.br/calculadora/): custo por paciente e retorno a partir dos números do mês
 - [Curso Meta Ads do Básico](https://trafegodobasico.com.br/vendas/)
 
 ## Aprenda tráfego pago

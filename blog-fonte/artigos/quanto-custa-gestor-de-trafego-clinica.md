@@ -97,6 +97,8 @@ Com eles, você descobre quanto custou cada contato, cada oportunidade e quanto 
 | Custo por oportunidade | R$ 2.500 ÷ 12 = R$ 208,33 |
 | Retorno sobre o investimento | R$ 9.000 ÷ R$ 2.500 = 3,6 vezes |
 
+Quer fazer essa conta com os números da sua clínica? Montei uma [calculadora gratuita](/calculadora/): você coloca verba, contatos e ticket, e ela mostra o custo por paciente e onde o seu funil está perdendo gente.
+
 E se algum gestor te garantir resultado, corre. Ele controla a campanha, mas o resultado também depende da sua oferta, do seu perfil e do seu atendimento. O que ele tem que garantir é método, acompanhamento e número na mesa.
 
 Se o seu gestor não chega nessa conta, das duas uma: falta rastreamento ou falta acompanhar o que acontece depois do clique.

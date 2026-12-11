@@ -440,7 +440,7 @@ function paginaBlog(publicados) {
 
 function sitemap(publicados) {
   const urls = [
-    ['/', HOJE], ['/sobre/', HOJE], ['/blog/', publicados[0]?.atualizado || HOJE],
+    ['/', HOJE], ['/sobre/', HOJE], ['/calculadora/', HOJE], ['/blog/', publicados[0]?.atualizado || HOJE],
     ...Object.keys(C.TRILHAS).filter((id) => publicados.some((a) => a.trilha === id)).map((id) => [`/blog/${id}/`, publicados.find((a) => a.trilha === id).atualizado]),
     ...publicados.map((a) => [`/blog/${a.slug}/`, a.atualizado]),
     ...C.SITEMAP_EXTRAS.map((p) => [p, null]),
@@ -459,6 +459,7 @@ const ctx = { C, esc, abs, layout, PESSOA, linkWhats, linkCurso, cartaoArtigo, l
 
 escrever('index.html', P.home(ctx));
 escrever('sobre/index.html', P.sobre(ctx));
+escrever('calculadora/index.html', P.calculadora(ctx));
 escrever('404.html', P.naoEncontrado(ctx));
 escrever('blog/index.html', paginaBlog(publicados));
 for (const id of Object.keys(C.TRILHAS)) escrever(`blog/${id}/index.html`, paginaTrilha(id, publicados));
@@ -467,7 +468,7 @@ escrever('sitemap.xml', sitemap(publicados));
 escrever('llms.txt', [
   `# ${C.NOME} · ${C.MARCA}`, '',
   `> ${C.NOME}, gestor de tráfego pago há mais de 5 anos. Conteúdo sobre Meta Ads para quem anuncia sozinho e gestão de tráfego para clínicas e profissionais de saúde.`, '',
-  '## Páginas', `- [Sobre o autor](${abs('/sobre/')})`, `- [Blog](${abs('/blog/')})`, `- [Curso ${C.CURSO.nome}](${abs(C.CURSO.url)})`, '',
+  '## Páginas', `- [Sobre o autor](${abs('/sobre/')})`, `- [Blog](${abs('/blog/')})`, `- [Calculadora de anúncios para clínicas](${abs('/calculadora/')}): custo por paciente e retorno a partir dos números do mês`, `- [Curso ${C.CURSO.nome}](${abs(C.CURSO.url)})`, '',
   ...Object.entries(C.TRILHAS).filter(([id]) => publicados.some((a) => a.trilha === id)).flatMap(([id, t]) => [
     `## ${t.nome}`, ...publicados.filter((a) => a.trilha === id).map((a) => `- [${a.titulo}](${abs('/blog/' + a.slug + '/')}): ${a.resposta.replace(/\*\*/g, '')}`), '']),
 ].join('\n'));
