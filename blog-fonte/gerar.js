@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const C = require('./config');
 const P = require('./paginas');
+const M = require('./materiais');
 if (!process.env.ARTIGOS_DIR) require('./capas'); // gera/atualiza as capas antes das páginas
 
 const RAIZ = path.resolve(__dirname, '..');
@@ -228,6 +229,7 @@ ${conteudo}
     <nav aria-label="Rodapé">
       <a href="/blog/">Blog</a>
       <a href="/sobre/">Sobre</a>
+      <a href="/privacidade/">Privacidade</a>
       <a href="${C.CURSO.url}">Curso ${esc(C.CURSO.nome)}</a>
       <a href="${C.REDES.instagram}" target="_blank" rel="noopener">Instagram</a>
       <a href="${C.REDES.youtube}" target="_blank" rel="noopener">YouTube</a>
@@ -380,6 +382,7 @@ function paginaArtigo(a, publicados) {
 ${htmlFinal}
 ${a.pergunta ? `        <p class="pergunta-final"><strong>${inline(a.pergunta)}</strong> Me conta lá no Instagram, <a href="${C.REDES.instagram}" target="_blank" rel="noopener" data-evento="CliqueRedeOrganico">@djhonatamkt</a>.</p>` : ''}
       </div>
+      ${M.POR_TRILHA[a.trilha] && !rascunho ? M.formulario(M.POR_TRILHA[a.trilha], a.slug, esc) : ''}
       ${compartilhar}
       ${cta}
       <div style="margin-top:16px">${trilha.cta === 'redes' ? blocoRedes('Gostou? O resto do conteúdo sai nas redes') : blocoRedes()}</div>
@@ -442,7 +445,7 @@ function paginaBlog(publicados) {
 
 function sitemap(publicados) {
   const urls = [
-    ['/', HOJE], ['/sobre/', HOJE], ['/calculadora/', HOJE], ['/blog/', publicados[0]?.atualizado || HOJE],
+    ['/', HOJE], ['/sobre/', HOJE], ['/calculadora/', HOJE], ['/privacidade/', HOJE], ['/blog/', publicados[0]?.atualizado || HOJE],
     ...Object.keys(C.TRILHAS).filter((id) => publicados.some((a) => a.trilha === id)).map((id) => [`/blog/${id}/`, publicados.find((a) => a.trilha === id).atualizado]),
     ...publicados.map((a) => [`/blog/${a.slug}/`, a.atualizado]),
     ...C.SITEMAP_EXTRAS.map((p) => [p, null]),
@@ -457,12 +460,16 @@ ${urls.map(([u, d]) => `  <url>\n    <loc>${abs(u)}</loc>${d ? `\n    <lastmod>$
 // ---------- execução ----------
 const artigos = carregarArtigos();
 const publicados = artigos.filter((a) => a.status === 'publicado');
-const ctx = { C, esc, abs, layout, PESSOA, linkWhats, linkCurso, cartaoArtigo, listaOuVazio, blocoRedes, publicados };
+const ctx = { C, esc, abs, layout, PESSOA, linkWhats, linkCurso, formulario: (id, origem) => M.formulario(id, origem, esc), cartaoArtigo, listaOuVazio, blocoRedes, publicados };
 
 escrever('index.html', P.home(ctx));
 escrever('sobre/index.html', P.sobre(ctx));
 escrever('calculadora/index.html', P.calculadora(ctx));
 escrever('404.html', P.naoEncontrado(ctx));
+escrever('privacidade/index.html', M.privacidade(ctx));
+escrever('obrigado/index.html', M.obrigado(ctx));
+escrever('materiais/checklist-cfm/index.html', M.checklistCfm(ctx));
+escrever('materiais/checklist-primeira-campanha/index.html', M.checklistCampanha(ctx));
 escrever('blog/index.html', paginaBlog(publicados));
 for (const id of Object.keys(C.TRILHAS)) escrever(`blog/${id}/index.html`, paginaTrilha(id, publicados));
 for (const a of artigos) escrever(`blog/${a.slug}/index.html`, paginaArtigo(a, publicados));

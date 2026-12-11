@@ -27,14 +27,14 @@
       : Date.now() + '-' + Math.random().toString(36).slice(2);
   }
 
-  function track(name, custom, isCustom) {
+  function track(name, custom, isCustom, userData) {
     var id = uid();
     try { fbq(isCustom ? 'trackCustom' : 'track', name, custom || {}, { eventID: id }); } catch (_) {}
     fetch('/tracker', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
       body: JSON.stringify({
         event_name: name, event_id: id, event_time: Math.floor(Date.now() / 1000),
-        event_source_url: location.href, user_data: {}, custom_data: custom || {}
+        event_source_url: location.href, user_data: userData || {}, custom_data: custom || {}
       })
     }).catch(function () {});
   }
@@ -67,5 +67,34 @@
     var dados = { origem: location.pathname, trilha: trilha, destino: a.getAttribute('href') || '' };
     track(nome, dados, true);
     try { gtag('event', nome === 'ContatoOrganico' ? 'contato_whatsapp_organico' : 'clique_curso_organico', dados); } catch (_) {}
+  });
+
+  // formulário de material (Brevo): envia para /inscrever e leva para /obrigado/
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target.closest && ev.target.closest('form[data-isca]');
+    if (!f) return;
+    ev.preventDefault();
+    var msg = f.querySelector('.isca-msg'), btn = f.querySelector('button[type=submit]');
+    var email = f.email.value.trim().toLowerCase(), nome = f.nome.value.trim();
+    f.email.removeAttribute('aria-invalid');
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { f.email.setAttribute('aria-invalid', 'true'); msg.textContent = 'Confere o e-mail: parece que falta alguma coisa.'; f.email.focus(); return; }
+    if (!f.aceite.checked) { msg.textContent = 'Marca a caixinha para eu poder te mandar o material.'; return; }
+    var material = f.getAttribute('data-isca'), origem = f.getAttribute('data-origem') || location.pathname;
+    btn.disabled = true; msg.textContent = 'Enviando...';
+    fetch('/inscrever', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, nome: nome, material: material, origem: origem, trilha: trilha, site: f.site.value })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error((res.j && res.j.erro) || 'falha');
+        var dados = { content_name: material, origem: origem, trilha: trilha };
+        track('InscricaoIsca', dados, true, { em: email, fn: nome.toLowerCase() });
+        try { gtag('event', 'inscricao_isca', dados); } catch (_) {}
+        setTimeout(function () { location.href = '/obrigado/?m=' + encodeURIComponent(material); }, 400);
+      })
+      .catch(function (e) {
+        btn.disabled = false;
+        msg.textContent = e.message === 'email' ? 'Esse e-mail não parece válido. Confere?' : 'Não consegui enviar agora. Tenta de novo em um minuto ou me chama no WhatsApp.';
+      });
   });
 })();

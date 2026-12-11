@@ -13,6 +13,7 @@ export async function onRequest(context) {
     && !url.pathname.startsWith('/webhook/')
     && !url.pathname.startsWith('/checkout-session')
     && !url.pathname.startsWith('/quiz-submit')
+    && !url.pathname.startsWith('/inscrever')
     && !url.pathname.startsWith('/api/')
     && !url.pathname.startsWith('/dash');
 

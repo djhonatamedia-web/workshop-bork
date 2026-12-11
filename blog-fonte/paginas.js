@@ -98,7 +98,7 @@ exports.naoEncontrado = ({ layout }) => layout({
 
 // Calculadora para clínicas: tudo roda no navegador, nada é enviado. Sem números "de mercado" inventados:
 // o diagnóstico compara só as etapas do próprio funil da pessoa.
-exports.calculadora = ({ C, esc, abs, layout, PESSOA }) => {
+exports.calculadora = ({ C, esc, abs, layout, PESSOA, formulario }) => {
   const descricao = 'Calculadora gratuita para clínicas: coloque verba, contatos, agendamentos e ticket e descubra o custo por paciente e quanto voltou de cada real investido em anúncio.';
   const schema = [
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de retorno de anúncios para clínicas', url: abs('/calculadora/'), applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' }, author: PESSOA, description: descricao },
@@ -153,6 +153,8 @@ exports.calculadora = ({ C, esc, abs, layout, PESSOA }) => {
         <p><strong>Retorno</strong> é o faturamento dividido por tudo o que você investiu. Abaixo de 1, o anúncio está custando mais do que trazendo. Lembre que faturamento não é lucro: desconte o custo do procedimento antes de comemorar.</p>
         <p>Não tem os números? Esse é o primeiro problema a resolver. Escrevi sobre isso em <a href="/blog/medir-leads-whatsapp-anuncio/">como medir os leads do WhatsApp que vêm de anúncio</a> e em <a href="/blog/quanto-custa-gestor-de-trafego-clinica/">quanto custa um gestor de tráfego para clínica</a>.</p>
       </div>
+
+      <div style="margin-top:40px">${formulario('cfm', 'calculadora')}</div>
     </div>
   </div>
   <script>
