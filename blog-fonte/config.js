@@ -26,8 +26,8 @@ module.exports = {
 
   TRILHAS: {
     'aprenda-meta-ads': {
-      nome: 'Aprenda Meta Ads',
-      descricao: 'Para quem quer anunciar sozinho: campanhas, orçamento, pixel e os erros que mais custam dinheiro no começo.',
+      nome: 'Aprenda tráfego pago',
+      descricao: 'Para quem quer anunciar sozinho no Meta Ads e no Google Ads: campanhas, orçamento, pixel e os erros que mais custam dinheiro no começo.',
       cta: 'curso',
     },
     'trafego-para-clinicas': {

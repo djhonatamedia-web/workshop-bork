@@ -60,6 +60,11 @@ function markdown(md) {
     const l = linhas[i];
     if (!l.trim()) { i++; continue; }
     let m;
+    // [[youtube:ID]] numa linha sozinha vira o vídeo incorporado (sem cookie até dar play)
+    if ((m = l.trim().match(/^\[\[youtube:([\w-]{11})\]\]$/))) {
+      out.push(`<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Vídeo do canal" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`);
+      i++; continue;
+    }
     if ((m = l.match(/^(#{2,3})\s+(.*)$/))) {
       const nivel = m[1].length;
       titulos.push({ nivel, texto: m[2].trim(), pos: out.length });
@@ -74,8 +79,13 @@ function markdown(md) {
     }
     if (/^\s*\d+[.)]\s+/.test(l)) {
       const itens = [];
-      while (i < linhas.length && /^\s*\d+[.)]\s+/.test(linhas[i])) itens.push(linhas[i++].replace(/^\s*\d+[.)]\s+/, ''));
-      out.push('<ol>' + itens.map((x) => `<li>${inline(x)}</li>`).join('') + '</ol>');
+      // item numerado + sublista opcional (linhas "   - " recuadas logo abaixo)
+      while (i < linhas.length && /^\s*\d+[.)]\s+/.test(linhas[i])) {
+        const item = { txt: linhas[i++].replace(/^\s*\d+[.)]\s+/, ''), sub: [] };
+        while (i < linhas.length && /^\s{2,}[-*]\s+/.test(linhas[i])) item.sub.push(linhas[i++].replace(/^\s+[-*]\s+/, ''));
+        itens.push(item);
+      }
+      out.push('<ol>' + itens.map((x) => `<li>${inline(x.txt)}${x.sub.length ? '<ul>' + x.sub.map((y) => `<li>${inline(y)}</li>`).join('') + '</ul>' : ''}</li>`).join('') + '</ol>');
       continue;
     }
     if (/^>\s?/.test(l)) {

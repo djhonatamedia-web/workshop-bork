@@ -108,6 +108,8 @@ a.card:hover { border-color: rgba(225,29,72,.45); transform: translateY(-2px); }
 .cta-artigo { margin-top: 48px; }
 .cta-artigo .btn { margin-top: 18px; }
 .relacionados { margin-top: 48px; }
+.video { position: relative; aspect-ratio: 16 / 9; margin: 24px 0 28px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .leia-tambem { margin: 28px 0 !important; padding: 14px 18px; border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 0 10px 10px 0; background: var(--glass); }
 .leia-tambem span { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red-txt); font-weight: 700; margin-bottom: 4px; }
 .leia-tambem a { color: var(--ink); font-weight: 600; text-decoration: none; }
