@@ -1,7 +1,7 @@
 // Textos fixos: home, /sobre/ e 404. Só fatos já publicados no /vendas/ (5+ anos, segmentos atendidos).
 // Antes de colocar número novo aqui (clientes, verba gerida, resultados), confirmar com o Djhonata.
 
-exports.home = ({ C, esc, abs, layout, PESSOA, linkWhats, linkCurso, listaOuVazio, blocoRedes, publicados }) => {
+exports.home = ({ C, esc, abs, layout, PESSOA, linkWhats, linkCurso, listaOuVazio, blocoRedes, publicados, formularioEscolha }) => {
   const descricao = 'Djhonata Filho, gestor de tráfego pago há mais de 5 anos. Conteúdo sobre Meta Ads para quem anuncia sozinho e gestão de tráfego para clínicas.';
   const schema = [
     { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${C.URL}/#site`, name: C.MARCA, url: abs('/'), inLanguage: 'pt-BR', publisher: { '@id': PESSOA['@id'] } },
@@ -54,6 +54,7 @@ exports.home = ({ C, esc, abs, layout, PESSOA, linkWhats, linkCurso, listaOuVazi
       <div class="eyebrow">Blog</div>
       <h2>Artigos recentes</h2>
       ${listaOuVazio(publicados.slice(0, 4))}
+      ${formularioEscolha('home')}
       <div style="margin-top:24px">${blocoRedes()}</div>
     </div>
   </section>`;

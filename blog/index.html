@@ -18,7 +18,7 @@
   <meta property="og:site_name" content="Djhonata Filho" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/assets/djhonata-avatar-160.webp" />
-  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/assets/site.css?v=32bbc533" />
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Blog",
@@ -132,6 +132,24 @@
         <h3>Criação de conteúdo</h3>
         <span class="meta-card">1 artigo · Ver artigos →</span>
       </a></div>
+      <form class="isca" method="post" action="/inscrever" data-isca>
+        <span class="tag">Material gratuito</span>
+        <h3>Leva um checklist de graça. Qual é o seu caso?</h3>
+        <p>Uma lista pra conferir antes de colocar dinheiro em anúncio. Escolhe o seu e eu libero na hora.</p>
+        <fieldset class="isca-escolha"><legend>Escolha o seu checklist</legend>
+          <label><input type="radio" name="material" value="cfm" required /><span><strong>Tenho uma clínica</strong><small>Checklist CFM do anúncio médico</small></span></label>
+          <label><input type="radio" name="material" value="campanha" required /><span><strong>Quero anunciar sozinho</strong><small>Checklist da 1ª campanha no Meta Ads</small></span></label>
+        </fieldset>
+        <input type="hidden" name="origem" value="blog" />
+        <div class="isca-campos">
+          <label><span>Seu primeiro nome</span><input name="nome" type="text" autocomplete="given-name" autocapitalize="words" maxlength="60" /></label>
+          <label><span>Seu melhor e-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="120" required /></label>
+        </div>
+        <div hidden><label>Deixe em branco<input name="site" type="text" tabindex="-1" autocomplete="off" /></label></div>
+        <label class="isca-aceite"><input name="aceite" type="checkbox" value="sim" required /> <span>Quero receber o material e os e-mails do Djhonata. Dá pra sair quando quiser. <a href="/privacidade/">Como uso seus dados</a>.</span></label>
+        <button class="btn" type="submit">Quero o checklist</button>
+        <p class="isca-msg" role="status" aria-live="polite"></p>
+      </form>
       <h2 style="margin-top:64px">Artigos recentes</h2>
       <div class="grade grade-2"><a class="card card-artigo" href="/blog/campanha-whatsapp-meta-ads/">
         <img class="capa" src="/assets/capas/campanha-whatsapp-meta-ads.png" width="1200" height="630" alt="Capa do artigo: Campanha de WhatsApp no Meta Ads: tráfego, engajamento ou vendas? (a resposta honesta)" loading="lazy" />
@@ -204,6 +222,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v=0830959d" defer></script>
 </body>
 </html>

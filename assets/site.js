@@ -70,16 +70,18 @@
   });
 
   // formulário de material (Brevo): envia para /inscrever e leva para /obrigado/
+  document.querySelectorAll('form[data-isca]').forEach(function (f) { f.noValidate = true; });
   document.addEventListener('submit', function (ev) {
     var f = ev.target.closest && ev.target.closest('form[data-isca]');
     if (!f) return;
     ev.preventDefault();
     var msg = f.querySelector('.isca-msg'), btn = f.querySelector('button[type=submit]');
     var email = f.email.value.trim().toLowerCase(), nome = f.nome.value.trim();
+    var material = new FormData(f).get('material'), origem = f.origem.value || location.pathname;
     f.email.removeAttribute('aria-invalid');
+    if (!material) { msg.textContent = 'Escolhe qual checklist você quer.'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { f.email.setAttribute('aria-invalid', 'true'); msg.textContent = 'Confere o e-mail: parece que falta alguma coisa.'; f.email.focus(); return; }
     if (!f.aceite.checked) { msg.textContent = 'Marca a caixinha para eu poder te mandar o material.'; return; }
-    var material = f.getAttribute('data-isca'), origem = f.getAttribute('data-origem') || location.pathname;
     btn.disabled = true; msg.textContent = 'Enviando...';
     fetch('/inscrever', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

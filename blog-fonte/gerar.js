@@ -27,6 +27,9 @@ const dataCurta = (iso) => { const [a, m, d] = iso.split('-'); return `${+d} ${M
 const slugify = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 const capaDe = (a) => `/assets/capas/${a.slug}.png`;
 const capaTrilha = (id) => `/assets/capas/trilha-${id}.png`;
+// Versão no endereço do CSS/JS: muda quando o arquivo muda. Sem isso, o navegador mistura página nova
+// com estilo e script antigos (cache de 4h) e o formulário quebra.
+const versao = (p) => `${p}?v=${require('crypto').createHash('md5').update(fs.readFileSync(path.join(RAIZ, p), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8)}`;
 const temArquivo = (p) => fs.existsSync(path.join(RAIZ, p));
 const contarPalavras = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 
@@ -209,7 +212,7 @@ function layout({ titulo, tituloSeo, descricao, caminho, conteudo, schema = [], 
   <meta property="og:site_name" content="${esc(C.NOME)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="${C.AVATAR}" />
-  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="${versao('/assets/site.css')}" />
   ${schema.map(jsonld).join('\n  ')}
 </head>
 <body data-tipo="${tipo}"${trilha ? ` data-trilha="${trilha}"` : ''}>
@@ -237,7 +240,7 @@ ${conteudo}
     </nav>
   </div>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="${versao('/assets/site.js')}" defer></script>
 </body>
 </html>
 `;
@@ -415,7 +418,9 @@ function paginaTrilha(id, publicados) {
       ${temArquivo(capaTrilha(id)) ? `<img class="capa-trilha" src="${capaTrilha(id)}" width="1200" height="630" alt="Trilha ${esc(t.nome)}" />` : ''}
       <h1>${esc(t.nome)}</h1>
       <p class="lead">${esc(t.descricao)}</p>
-      ${listaOuVazio(lista)}
+      ${listaOuVazio(lista.slice(0, 2))}
+      ${lista.length ? (M.POR_TRILHA[id] ? M.formulario(M.POR_TRILHA[id], `trilha-${id}`, esc) : M.formularioEscolha(`trilha-${id}`, esc)) : ''}
+      ${lista.length > 2 ? listaOuVazio(lista.slice(2)) : ''}
     </div>
   </div>`;
   return layout({ titulo: t.nome, descricao: t.descricao, caminho, conteudo, schema, menuAtivo: '/blog/', noindex: lista.length === 0, imagem: temArquivo(capaTrilha(id)) ? capaTrilha(id) : '' });
@@ -436,6 +441,7 @@ function paginaBlog(publicados) {
       <h1>Tráfego e marketing sem enrolação.</h1>
       <p class="lead">${esc(descricao)}</p>
       <div class="grade grade-2">${trilhas}</div>
+      ${M.formularioEscolha('blog', esc)}
       <h2 style="margin-top:64px">Artigos recentes</h2>
       ${listaOuVazio(publicados.slice(0, 10))}
     </div>
@@ -460,7 +466,7 @@ ${urls.map(([u, d]) => `  <url>\n    <loc>${abs(u)}</loc>${d ? `\n    <lastmod>$
 // ---------- execução ----------
 const artigos = carregarArtigos();
 const publicados = artigos.filter((a) => a.status === 'publicado');
-const ctx = { C, esc, abs, layout, PESSOA, linkWhats, linkCurso, formulario: (id, origem) => M.formulario(id, origem, esc), cartaoArtigo, listaOuVazio, blocoRedes, publicados };
+const ctx = { C, esc, abs, layout, PESSOA, linkWhats, linkCurso, formulario: (id, origem) => M.formulario(id, origem, esc), formularioEscolha: (origem) => M.formularioEscolha(origem, esc), cartaoArtigo, listaOuVazio, blocoRedes, publicados };
 
 escrever('index.html', P.home(ctx));
 escrever('sobre/index.html', P.sobre(ctx));

@@ -9,7 +9,7 @@ const MATERIAIS = {
     caminho: '/materiais/checklist-cfm/',
     titulo: 'Checklist CFM do anúncio médico',
     chamada: 'Antes de subir o próximo anúncio, passa ele neste checklist.',
-    texto: 'As regras da Resolução CFM 2.336/2023 numa folha só: o que tem que aparecer, o que pode e o que dá processo ético. Imprime, cola do lado do computador e confere antes de publicar.',
+    texto: 'As regras da Resolução CFM 2.336/2023 numa lista só: o que tem que aparecer, o que pode e o que dá processo ético. Imprime, cola do lado do computador e confere antes de publicar.',
     botao: 'Quero o checklist',
   },
   campanha: {
@@ -31,22 +31,43 @@ const POR_TRILHA = {
 exports.MATERIAIS = MATERIAIS;
 exports.POR_TRILHA = POR_TRILHA;
 
+// Envia por JavaScript (site.js). Sem o script, o formulário ainda funciona: POST comum para /inscrever.
+// O campo "site" é armadilha para robô e fica escondido no próprio HTML, para não depender do CSS.
+const molde = ({ chamada, texto, topo, botao, origem }, esc) => `<form class="isca" method="post" action="/inscrever" data-isca>
+        <span class="tag">Material gratuito</span>
+        <h3>${esc(chamada)}</h3>
+        <p>${esc(texto)}</p>
+        ${topo}
+        <input type="hidden" name="origem" value="${esc(origem)}" />
+        <div class="isca-campos">
+          <label><span>Seu primeiro nome</span><input name="nome" type="text" autocomplete="given-name" autocapitalize="words" maxlength="60" /></label>
+          <label><span>Seu melhor e-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="120" required /></label>
+        </div>
+        <div hidden><label>Deixe em branco<input name="site" type="text" tabindex="-1" autocomplete="off" /></label></div>
+        <label class="isca-aceite"><input name="aceite" type="checkbox" value="sim" required /> <span>Quero receber o material e os e-mails do Djhonata. Dá pra sair quando quiser. <a href="/privacidade/">Como uso seus dados</a>.</span></label>
+        <button class="btn" type="submit">${esc(botao)}</button>
+        <p class="isca-msg" role="status" aria-live="polite"></p>
+      </form>`;
+
 exports.formulario = (id, origem, esc) => {
   const m = MATERIAIS[id];
   if (!m) return '';
-  return `<form class="isca" data-isca="${id}" data-origem="${esc(origem)}" novalidate>
-        <span class="tag">Material gratuito</span>
-        <h3>${esc(m.chamada)}</h3>
-        <p>${esc(m.texto)}</p>
-        <div class="isca-campos">
-          <label><span>Seu primeiro nome</span><input name="nome" type="text" autocomplete="given-name" maxlength="60" /></label>
-          <label><span>Seu melhor e-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required /></label>
-        </div>
-        <label class="isca-hp" aria-hidden="true">Site<input name="site" type="text" tabindex="-1" autocomplete="off" /></label>
-        <label class="isca-aceite"><input name="aceite" type="checkbox" required /> <span>Quero receber o material e os e-mails do Djhonata. Dá pra sair quando quiser. <a href="/privacidade/">Como uso seus dados</a>.</span></label>
-        <button class="btn" type="submit">${esc(m.botao)}</button>
-        <p class="isca-msg" role="status" aria-live="polite"></p>
-      </form>`;
+  return molde({ ...m, origem, topo: `<input type="hidden" name="material" value="${id}" />` }, esc);
+};
+
+// Páginas com os dois públicos (home, /blog/, trilhas sem material próprio): a pessoa escolhe o checklist.
+exports.formularioEscolha = (origem, esc) => {
+  const opcao = (id, titulo) => `<label><input type="radio" name="material" value="${id}" required /><span><strong>${titulo}</strong><small>${esc(MATERIAIS[id].titulo)}</small></span></label>`;
+  return molde({
+    chamada: 'Leva um checklist de graça. Qual é o seu caso?',
+    texto: 'Uma lista pra conferir antes de colocar dinheiro em anúncio. Escolhe o seu e eu libero na hora.',
+    botao: 'Quero o checklist',
+    origem,
+    topo: `<fieldset class="isca-escolha"><legend>Escolha o seu checklist</legend>
+          ${opcao('cfm', 'Tenho uma clínica')}
+          ${opcao('campanha', 'Quero anunciar sozinho')}
+        </fieldset>`,
+  }, esc);
 };
 
 // ---------- páginas dos materiais ----------

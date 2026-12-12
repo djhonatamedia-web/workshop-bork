@@ -23,9 +23,26 @@ async function criarContato(chave, email, listId, atributos) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
+// Sem JavaScript o navegador manda o formulário comum: em vez de JSON, a resposta é uma página.
+const ERROS = { email: 'Esse e-mail não parece válido.', aceite: 'Faltou marcar a caixinha de aceite.', material: 'Faltou escolher o checklist.' };
+const paginaErro = (erro, status) => new Response(`<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Não deu certo</title><body style="background:#07090d;color:#f4f6fa;font:18px/1.6 system-ui;padding:48px 20px;max-width:560px;margin:auto"><h1>Não deu certo.</h1><p>${ERROS[erro] || 'Não consegui enviar agora. Tenta de novo em um minuto.'}</p><p><a style="color:#fb7185" href="javascript:history.back()">Voltar e tentar de novo</a></p></body></html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+
+export async function onRequestPost(ctx) {
+  if ((ctx.request.headers.get('content-type') || '').includes('application/json')) {
+    let body;
+    try { body = await ctx.request.json(); } catch { return json({ ok: false, erro: 'formato' }, 400); }
+    return inscrever(body, ctx);
+  }
   let body;
-  try { body = await request.json(); } catch { return json({ ok: false, erro: 'formato' }, 400); }
+  try { body = Object.fromEntries(await ctx.request.formData()); } catch { return paginaErro('formato', 400); }
+  if (!body.aceite) return paginaErro('aceite', 400);
+  const r = await inscrever(body, ctx);
+  if (!r.ok) return paginaErro((await r.json()).erro, r.status);
+  return new Response(null, { status: 303, headers: { Location: `/obrigado/?m=${encodeURIComponent(limpar(body.material, 20))}`, 'Cache-Control': 'no-store' } });
+}
+
+async function inscrever(body, { request, env }) {
+  if (!body || typeof body !== 'object') return json({ ok: false, erro: 'formato' }, 400);
 
   // Honeypot: robô preenche o campo escondido. Responde ok e não grava nada.
   if (body.site) return json({ ok: true });
@@ -36,7 +53,7 @@ export async function onRequestPost({ request, env }) {
   const origem = limpar(body.origem, 100);
   const trilha = limpar(body.trilha, 40);
   if (!EMAIL_OK.test(email)) return json({ ok: false, erro: 'email' }, 400);
-  if (!(material in LISTAS)) return json({ ok: false, erro: 'material' }, 400);
+  if (!Object.hasOwn(LISTAS, material)) return json({ ok: false, erro: 'material' }, 400);
 
   const local = new URL(request.url).hostname === 'localhost' || new URL(request.url).hostname === '127.0.0.1';
   const listId = Number(env[`BREVO_LISTA_${material.toUpperCase()}`] || LISTAS[material]);

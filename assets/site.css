@@ -177,15 +177,43 @@ a.card.card-artigo { padding: 0; overflow: hidden; display: flex; flex-direction
 .isca p { font-size: .97rem; }
 .isca-campos { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; margin: 18px 0 12px; }
 .isca-campos span { display: block; color: var(--ink); font-size: .88rem; margin-bottom: 6px; }
-.isca input[type=text], .isca input[type=email] { width: 100%; background: #0d1117; border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: var(--ink); font: inherit; font-size: 1rem; }
+.isca input[type=text], .isca input[type=email] { width: 100%; min-height: 50px; -webkit-appearance: none; appearance: none; background: #0d1117; border: 1px solid rgba(255,255,255,.22); border-radius: 10px; padding: 12px; color: var(--ink); font: inherit; font-size: 1rem; }
 .isca input:focus { outline: none; border-color: rgba(225,29,72,.6); }
 .isca input[aria-invalid=true] { border-color: #f59e0b; }
-.isca-aceite { display: flex; gap: 10px; align-items: flex-start; font-size: .85rem; color: var(--muted); margin-bottom: 16px; }
-.isca-aceite input { margin-top: 4px; accent-color: var(--red); width: 16px; height: 16px; flex: none; }
-.isca-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.isca-aceite { cursor: pointer; display: flex; gap: 10px; align-items: flex-start; font-size: .85rem; color: var(--muted); margin-bottom: 16px; }
+.isca-aceite input { margin-top: 1px; accent-color: var(--red); width: 22px; height: 22px; flex: none; }
 .isca button[disabled] { opacity: .6; cursor: wait; }
 .isca-msg { margin-top: 10px; font-size: .9rem; color: #fbbf24; min-height: 1em; }
-@media (max-width: 560px) { .isca-campos { grid-template-columns: 1fr; } }
+.isca-campos label { display: block; min-width: 0; }
+.isca input { color-scheme: dark; }
+.isca input:-webkit-autofill { -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 100px #0d1117 inset; caret-color: var(--ink); }
+.isca-escolha { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.isca-escolha legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.isca-escolha label { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid rgba(255,255,255,.22); border-radius: 12px; cursor: pointer; }
+.isca-escolha label:has(input:checked) { border-color: var(--red); background: rgba(225,29,72,.12); }
+.isca-escolha input { accent-color: var(--red); width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.isca-escolha strong { display: block; color: var(--ink); font-size: .98rem; line-height: 1.4; }
+.isca-escolha small { display: block; color: var(--muted); font-size: .84rem; line-height: 1.4; margin-top: 2px; }
+.isca input:focus-visible { outline: 2px solid var(--red-txt); outline-offset: 2px; }
+.isca + .grade { margin-top: 24px; }
+
+/* celular */
+@media (max-width: 560px) {
+  .isca { padding: 22px 18px; }
+  .isca-campos, .isca-escolha { grid-template-columns: 1fr; }
+  .isca .btn { width: 100%; }
+  .menu { gap: 2px; margin-right: -8px; }
+  .menu a { padding: 12px 8px; }
+  .migalha { padding-top: 16px; }
+  .migalha a { display: inline-block; padding: 10px 0; }
+  .sumario li { margin: 0; }
+  .sumario a { display: inline-block; padding: 6px 0; }
+  .compartilhar a, .compartilhar button { padding: 9px 16px; }
+  footer nav { gap: 0 20px; }
+  footer nav a { padding: 10px 0; }
+  .conteudo th, .conteudo td { padding: 10px 6px; overflow-wrap: anywhere; }
+  .conteudo table { font-size: .88rem; }
+}
 
 /* páginas de material (checklists) */
 .material .lead { margin-bottom: 8px; }
